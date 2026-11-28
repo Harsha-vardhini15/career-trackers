@@ -129,7 +129,7 @@ export default function DashboardPage() {
                 {profile.target_role}
               </span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-slab font-bold tracking-tight text-white">
               Stay disciplined. Day {roadmap.current_day} of your 90-day trajectory.
             </h1>
             <p className="text-xs text-slate-400 mt-1">
@@ -165,7 +165,7 @@ export default function DashboardPage() {
               <CheckCircle2 className="h-4 w-4 text-emerald-500" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="text-3xl font-condensed font-bold text-slate-900 dark:text-white tracking-tight">
                 {dailyPercent}%
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -187,7 +187,7 @@ export default function DashboardPage() {
               <Compass className="h-4 w-4 text-blue-500" />
             </div>
             <div>
-              <div className="text-2xl font-bold text-slate-900 dark:text-white">
+              <div className="text-3xl font-condensed font-bold text-slate-900 dark:text-white tracking-tight">
                 {roadmapPercent}%
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">

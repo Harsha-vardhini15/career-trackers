@@ -76,10 +76,10 @@ export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             </div>
             {!collapsed && (
               <div className="flex flex-col">
-                <span className="font-semibold text-sm tracking-tight text-white leading-none">
+                <span className="font-slab font-bold text-sm tracking-tight text-white leading-none">
                   CAREER TRACKERS
                 </span>
-                <span className="text-[10px] text-slate-400 font-mono tracking-widest uppercase mt-0.5">
+                <span className="text-[10px] text-slate-400 font-condensed tracking-widest uppercase mt-0.5">
                   Private Edition
                 </span>
               </div>
@@ -107,7 +107,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
                 className={cn(
-                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-xs font-medium transition-all duration-150",
+                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 font-condensed font-medium text-[13px] tracking-wide transition-all duration-150",
                   isActive
                     ? "bg-blue-600 text-white shadow-sm shadow-blue-500/25"
                     : "text-slate-300 hover:bg-slate-800/50 hover:text-white"
