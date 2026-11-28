@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Image from "next/image";
 import {
   CheckSquare,
   Plus,
@@ -283,11 +284,19 @@ export default function DailyPlannerPage() {
                       className={cn(
                         "flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors",
                         isDone
-                          ? "bg-emerald-500 border-emerald-500 text-white"
+                          ? "bg-emerald-500/20 border-emerald-500 text-white"
                           : "border-slate-300 dark:border-slate-700 hover:border-blue-500"
                       )}
                     >
-                      {isDone && <CheckCircle2 className="h-3.5 w-3.5" />}
+                      {isDone && (
+                        <Image
+                          src="/check-badge.png"
+                          alt="Done"
+                          width={16}
+                          height={16}
+                          className="w-4 h-4 object-contain"
+                        />
+                      )}
                     </button>
 
                     <div className="min-w-0">

@@ -143,7 +143,13 @@ export default function AnalyticsPage() {
           <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-medium">Tasks Completion</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <Image
+                src="/check-badge.png"
+                alt="Completed"
+                width={20}
+                height={20}
+                className="w-5 h-5 object-contain drop-shadow-[0_2px_6px_rgba(16,185,129,0.4)]"
+              />
             </div>
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
               {taskCompletionRate}%

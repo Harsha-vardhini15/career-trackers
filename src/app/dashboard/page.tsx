@@ -168,7 +168,13 @@ export default function DashboardPage() {
           <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
               <span className="text-xs font-medium">Today&apos;s Targets</span>
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+              <Image
+                src="/check-badge.png"
+                alt="Completed"
+                width={20}
+                height={20}
+                className="w-5 h-5 object-contain drop-shadow-[0_2px_6px_rgba(16,185,129,0.4)]"
+              />
             </div>
             <div>
               <div className="text-3xl font-condensed font-bold text-slate-900 dark:text-white tracking-tight">
@@ -341,11 +347,19 @@ export default function DashboardPage() {
                             onClick={() => toggleTask(t.id)}
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border transition-colors ${
                               isDone
-                                ? "bg-emerald-500 border-emerald-500 text-white"
+                                ? "bg-emerald-500/20 border-emerald-500 text-white"
                                 : "border-slate-300 dark:border-slate-700 hover:border-blue-500"
                             }`}
                           >
-                            {isDone && <CheckCircle2 className="h-3.5 w-3.5" />}
+                            {isDone && (
+                              <Image
+                                src="/check-badge.png"
+                                alt="Done"
+                                width={16}
+                                height={16}
+                                className="w-4 h-4 object-contain"
+                              />
+                            )}
                           </button>
                           <div className="min-w-0">
                             <p
