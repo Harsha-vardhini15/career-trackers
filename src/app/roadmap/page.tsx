@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import Image from "next/image";
 import {
   Compass,
   Calendar,
@@ -98,7 +99,13 @@ export default function RoadmapPage() {
         <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <Compass className="h-5 w-5 text-blue-500" />
+              <Image
+                src="/compass.png"
+                alt="Roadmap Compass"
+                width={24}
+                height={24}
+                className="w-6 h-6 object-contain drop-shadow-[0_2px_6px_rgba(234,179,8,0.4)]"
+              />
               <h1 className="text-xl font-bold text-slate-900 dark:text-white">
                 90-Day Engineering Curriculum
               </h1>
