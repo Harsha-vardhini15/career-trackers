@@ -105,7 +105,12 @@ export default function DashboardPage() {
     [jobApplications]
   );
 
-  if (!isLoaded) {
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  if (!hasMounted || !isLoaded) {
     return (
       <AppShell>
         <div className="flex h-96 items-center justify-center">

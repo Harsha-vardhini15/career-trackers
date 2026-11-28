@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState, useEffect } from "react";
 import {
   LineChart,
   Line,
@@ -86,7 +86,12 @@ export default function AnalyticsPage() {
     });
   }, [roadmapDays]);
 
-  if (!isLoaded) {
+  const [hasMounted, setHasMounted] = useState(false);
+  useEffect(() => {
+    setHasMounted(true);
+  }, []);
+
+  if (!hasMounted || !isLoaded) {
     return (
       <AppShell>
         <div className="flex h-96 items-center justify-center">

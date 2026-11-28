@@ -2,7 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Compass,
@@ -22,27 +23,52 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store-context";
 import { cn } from "@/lib/utils";
+import BranchedMenu, { BranchedSectionItem } from "@/components/ui/BranchedMenu";
 
 interface SidebarProps {
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
 }
 
-const navItems = [
-  { name: "Overview", href: "/dashboard", icon: LayoutDashboard },
-  { name: "My Roadmap", href: "/roadmap", icon: Compass },
-  { name: "Learning Hub", href: "/hub", icon: GraduationCap },
-  { name: "Daily Planner", href: "/planner", icon: CheckSquare },
-  { name: "Timetable", href: "/timetable", icon: CalendarDays },
-  { name: "Progress Analytics", href: "/analytics", icon: LineChart },
-  { name: "Career Development", href: "/career", icon: Layers },
-  { name: "Job Tracker", href: "/jobs", icon: Briefcase },
-  { name: "Resources", href: "/resources", icon: Bookmark },
-  { name: "Settings", href: "/settings", icon: Settings },
+const branchedNavItems: BranchedSectionItem[] = [
+  {
+    label: "Core Platform",
+    children: [
+      { value: "/dashboard", label: "Overview", icon: LayoutDashboard },
+      { value: "/roadmap", label: "My Roadmap", icon: Compass },
+      { value: "/hub", label: "Learning Hub", icon: GraduationCap },
+      { value: "/planner", label: "Daily Planner", icon: CheckSquare },
+      { value: "/timetable", label: "Timetable", icon: CalendarDays },
+    ],
+  },
+  {
+    label: "Career & Growth",
+    children: [
+      { value: "/analytics", label: "Progress Analytics", icon: LineChart },
+      { value: "/career", label: "Career Development", icon: Layers },
+      { value: "/jobs", label: "Job Tracker", icon: Briefcase },
+      { value: "/resources", label: "Resource Bank", icon: Bookmark },
+      { value: "/settings", label: "Settings", icon: Settings },
+    ],
+  },
+];
+
+const collapsedNavIcons = [
+  { href: "/dashboard", name: "Overview", icon: LayoutDashboard },
+  { href: "/roadmap", name: "Roadmap", icon: Compass },
+  { href: "/hub", name: "Learning Hub", icon: GraduationCap },
+  { href: "/planner", name: "Planner", icon: CheckSquare },
+  { href: "/timetable", name: "Timetable", icon: CalendarDays },
+  { href: "/analytics", name: "Analytics", icon: LineChart },
+  { href: "/career", name: "Career", icon: Layers },
+  { href: "/jobs", name: "Jobs", icon: Briefcase },
+  { href: "/resources", name: "Resources", icon: Bookmark },
+  { href: "/settings", name: "Settings", icon: Settings },
 ];
 
 export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const { profile, currentUserEmail, switchUser, logout } = useStore();
 
@@ -71,8 +97,14 @@ export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
         {/* Brand Header */}
         <div className="flex h-16 items-center justify-between px-4 border-b border-[#1e293b]/70">
           <Link href="/dashboard" className="flex items-center gap-3 overflow-hidden">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-bold shadow-md shadow-blue-500/20">
-              <Sparkles className="h-5 w-5" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1e293b]/90 border border-slate-700/60 p-1 shadow-md shadow-blue-500/10 overflow-hidden">
+              <Image
+                src="/app-logo.png"
+                alt="Career Trackers"
+                width={36}
+                height={36}
+                className="w-full h-full object-contain"
+              />
             </div>
             {!collapsed && (
               <div className="flex flex-col">
@@ -96,35 +128,54 @@ export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
           </button>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileOpen(false)}
-                className={cn(
-                  "group flex items-center gap-3 rounded-lg px-3 py-2.5 font-condensed font-medium text-[13px] tracking-wide transition-all duration-150",
-                  isActive
-                    ? "bg-blue-600 text-white shadow-sm shadow-blue-500/25"
-                    : "text-slate-300 hover:bg-slate-800/50 hover:text-white"
-                )}
-                title={collapsed ? item.name : undefined}
-              >
-                <Icon
-                  className={cn(
-                    "h-4 w-4 shrink-0 transition-transform group-hover:scale-105",
-                    isActive ? "text-white" : "text-slate-400 group-hover:text-slate-200"
-                  )}
-                />
-                {!collapsed && <span>{item.name}</span>}
-              </Link>
-            );
-          })}
-        </nav>
+        {/* Navigation Section */}
+        <div className="flex-1 overflow-y-auto px-3 py-4">
+          {collapsed ? (
+            /* Collapsed icon strip */
+            <div className="space-y-1">
+              {collapsedNavIcons.map((item) => {
+                const Icon = item.icon;
+                const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "flex h-10 w-full items-center justify-center rounded-lg transition-colors",
+                      isActive
+                        ? "bg-blue-600 text-white shadow-sm"
+                        : "text-slate-400 hover:bg-slate-800/60 hover:text-white"
+                    )}
+                    title={item.name}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            /* Branched Menu for expanded navigation */
+            <BranchedMenu
+              items={branchedNavItems}
+              defaultOpen={[0, 1]}
+              active={pathname}
+              onSelect={(val) => {
+                router.push(val);
+                setMobileOpen(false);
+              }}
+              color="#e2e8f0"
+              accentColor="#3b82f6"
+              lineColor="#334155"
+              width={220}
+              rowHeight={36}
+              indent={36}
+              trunk={14}
+              radius={10}
+              lineWidth={1.5}
+              fontSize={13}
+            />
+          )}
+        </div>
 
         {/* User Isolation & Profile Switcher Footer */}
         <div className="p-3 border-t border-[#1e293b]/70 space-y-2">
