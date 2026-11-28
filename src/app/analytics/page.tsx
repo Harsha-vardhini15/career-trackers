@@ -187,7 +187,13 @@ export default function AnalyticsPage() {
           <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm">
             <div className="flex items-center justify-between text-slate-400 mb-2">
               <span className="text-xs font-medium">Study Logged</span>
-              <Clock className="h-7 w-7 text-purple-400 drop-shadow-[0_2px_8px_rgba(168,85,247,0.4)]" strokeWidth={2.2} />
+              <Image
+                src="/study-clock.png"
+                alt="Study Time Clock"
+                width={32}
+                height={32}
+                className="w-7 h-7 object-contain drop-shadow-[0_2px_8px_rgba(59,130,246,0.5)]"
+              />
             </div>
             <div className="text-2xl font-bold text-slate-900 dark:text-white">
               {totalHours} hrs

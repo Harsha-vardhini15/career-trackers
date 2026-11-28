@@ -250,7 +250,13 @@ export default function DashboardPage() {
           <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
               <span className="text-xs font-medium">Total Study Time</span>
-              <Clock className="h-7 w-7 text-purple-400 drop-shadow-[0_2px_8px_rgba(168,85,247,0.4)]" strokeWidth={2.2} />
+              <Image
+                src="/study-clock.png"
+                alt="Study Time Clock"
+                width={32}
+                height={32}
+                className="w-7 h-7 object-contain drop-shadow-[0_2px_8px_rgba(59,130,246,0.5)]"
+              />
             </div>
             <div>
               <div className="text-2xl font-bold text-slate-900 dark:text-white flex items-baseline gap-1">
@@ -261,7 +267,7 @@ export default function DashboardPage() {
                 Logged across all disciplines
               </p>
             </div>
-            <div className="text-[10px] text-purple-600 dark:text-purple-400 font-medium mt-2">
+            <div className="text-[10px] text-blue-500 dark:text-blue-400 font-medium mt-2">
               Target: 2.0 hrs / day
             </div>
           </div>
