@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import {
   Menu,
@@ -96,10 +97,16 @@ export function Topbar({ setMobileOpen, onOpenQuickAdd }: TopbarProps) {
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Streak Indicator Pill */}
         <div
-          className="hidden md:flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
+          className="hidden md:flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shadow-sm"
           title={`Daily Streak: ${profile.streak_count} consecutive days active`}
         >
-          <Flame className="h-3.5 w-3.5 fill-amber-500 text-amber-500 animate-pulse" />
+          <Image
+            src="/streak-flame.png"
+            alt="Streak Fire"
+            width={16}
+            height={16}
+            className="w-4 h-4 object-contain inline-block drop-shadow-[0_2px_6px_rgba(239,68,68,0.5)] animate-pulse"
+          />
           <span>{profile.streak_count} Day Streak</span>
         </div>
 
