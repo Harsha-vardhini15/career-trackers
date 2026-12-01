@@ -72,9 +72,9 @@ export function createInitialUserData(userId: string, email: string, name: strin
     title: isUserTwo
       ? "90-Day Cloud & Distributed Backend Mastery"
       : "90-Day Modern Full-Stack & Engineering Career Roadmap",
-    description: "Curated 90-day comprehensive curriculum designed for high-impact technical career advancement.",
+    description: "Personal learning roadmap. Add your own targets and milestones without pre-filled sample entries.",
     start_date: today,
-    current_day: isUserTwo ? 8 : 13,
+    current_day: 1,
     is_active: true,
     created_at: STATIC_ISO,
     updated_at: STATIC_ISO,
@@ -219,106 +219,9 @@ export function createInitialUserData(userId: string, email: string, name: strin
     },
   ];
 
-  // 13 Weekly Milestones
-  const weeklyMilestones: WeeklyMilestone[] = [
-    { id: `wm-1-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 1, title: "Modern TypeScript & Advanced Component Patterns", status: "completed" },
-    { id: `wm-2-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 2, title: "Next.js 15 Server Components & Server Actions", status: isUserTwo ? "pending" : "completed" },
-    { id: `wm-3-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 3, title: "PostgreSQL Advanced Queries, Indexes & RLS", status: "pending" },
-    { id: `wm-4-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 4, title: "Authentication Flow & Session Hardening", status: "pending" },
-    { id: `wm-5-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 5, title: "High-Performance Full-Stack MVP Architecture", status: "pending" },
-    { id: `wm-6-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 6, title: "State Management, Caching & Data Streaming", status: "pending" },
-    { id: `wm-7-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 7, title: "System Design: Microservices, Sharding & Queues", status: "pending" },
-    { id: `wm-8-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 8, title: "Advanced Trees, Graphs & Dynamic Programming", status: "pending" },
-    { id: `wm-9-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 9, title: "Performance Profiling & Core Web Vitals", status: "pending" },
-    { id: `wm-10-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 10, title: "Portfolio Polishing & Technical Writing", status: "pending" },
-    { id: `wm-11-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 11, title: "Technical Mock Interviews & Design Rounds", status: "pending" },
-    { id: `wm-12-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 12, title: "Active Company Pipelines & Take-home Projects", status: "pending" },
-    { id: `wm-13-${userId}`, roadmap_id: roadmap.id, user_id: userId, week_number: 13, title: "Final Hiring Rounds & Compensation Negotiation", status: "pending" },
-  ];
-
-  // 90 Roadmap Days
+  // Roadmap starts empty — no pre-seeded sample weekly milestones or sample roadmap days
+  const weeklyMilestones: WeeklyMilestone[] = [];
   const roadmapDays: RoadmapDay[] = [];
-  const baseStartDate = new Date("2026-11-28T00:00:00.000Z");
-  baseStartDate.setDate(baseStartDate.getDate() - (isUserTwo ? 7 : 12));
-
-  for (let d = 1; d <= 90; d++) {
-    const target = new Date(baseStartDate);
-    target.setDate(target.getDate() + (d - 1));
-    const targetDateStr = target.toISOString().split("T")[0];
-
-    let subjName = "Frontend Architecture";
-    let dayTitle = `Day ${d}: Topic`;
-    let priority: "low" | "medium" | "high" = "medium";
-    let desc = "Daily targeted learning session with practical application.";
-
-    if (d <= 14) {
-      subjName = "Frontend Architecture";
-      priority = "high";
-      const titles = [
-        "TypeScript Generics, Utility Types & Type Narrowing",
-        "React 19 Server Components vs Client Components Mental Model",
-        "Next.js 15 App Router Layouts, Route Groups & Metadata",
-        "Server Actions, Optimistic UI & Form Handling",
-        "Tailwind CSS Modern Tokens, Typography & Dark Mode",
-        "Micro-interactions & Accessible Modals with Motion",
-        "Week 1 Review & Mini Project: Accessible Component System",
-        "Component Performance: Memoization, Re-render Profiling",
-        "Zod Schemas, Runtime Validation & Type Inferences",
-        "Streaming with Suspense & Progressive Hydration",
-        "Dynamic Route Handlers & Edge Middleware",
-        "Web Vitals Optimization: LCP, INP, CLS in Practice",
-        "Component Integration Testing & Vitest",
-        "Week 2 Review & Production Build Audit",
-      ];
-      dayTitle = `Day ${d}: ${titles[d - 1] || "Frontend Specialization"}`;
-      desc = "Deep dive into frontend engineering excellence and performant UI architectures.";
-    } else if (d <= 30) {
-      subjName = "Database & Backend Systems";
-      priority = "high";
-      dayTitle = `Day ${d}: Backend & Database Architecture Module ${d - 14}`;
-      desc = "PostgreSQL normalization, query optimization, and Supabase RLS security.";
-    } else if (d <= 50) {
-      subjName = "System Design & Scalability";
-      priority = "high";
-      dayTitle = `Day ${d}: System Design & Distributed Patterns Round ${d - 30}`;
-      desc = "Scalability, caching layers, load balancing, and failure mode analysis.";
-    } else if (d <= 70) {
-      subjName = "Data Structures & Patterns";
-      priority = "medium";
-      dayTitle = `Day ${d}: Algorithmic Problem Solving & Patterns ${d - 50}`;
-      desc = "Targeted LeetCode medium/hard patterns and complexity analysis.";
-    } else {
-      subjName = "Career & Interview Preparation";
-      priority = "high";
-      dayTitle = `Day ${d}: Career Pipeline & Interview Execution ${d - 70}`;
-      desc = "Interview practice, behavioral stories, and compensation strategy.";
-    }
-
-    const currentActiveDay = isUserTwo ? 8 : 13;
-    let status: "not_started" | "in_progress" | "completed" = "not_started";
-    if (d < currentActiveDay) {
-      status = "completed";
-    } else if (d === currentActiveDay) {
-      status = "in_progress";
-    }
-
-    roadmapDays.push({
-      id: `rd-${d}-${userId}`,
-      roadmap_id: roadmap.id,
-      user_id: userId,
-      day_number: d,
-      target_date: targetDateStr,
-      title: dayTitle,
-      subject: subjName,
-      description: desc,
-      priority,
-      status,
-      notes: status === "completed" ? "Successfully completed and verified with hands-on exercises." : undefined,
-      completed_at: status === "completed" ? `${targetDateStr}T18:00:00Z` : undefined,
-      created_at: STATIC_ISO,
-      updated_at: STATIC_ISO,
-    });
-  }
 
   // Tasks
   const tasks: Task[] = [

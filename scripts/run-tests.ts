@@ -90,19 +90,12 @@ async function runTestSuite() {
   assert(isUser1Allowed, "Authorized User 1 is permitted");
   assert(isUser2Allowed, "Authorized User 2 is permitted");
 
-  // TEST SUITE 3: 90-DAY ROADMAP ENGINE
-  console.log("\n[TEST GROUP 3] 90-Day Roadmap Architecture & Milestone Counts");
-  assert(user1Data.roadmapDays.length === 90, "User 1 has exactly 90 distinct curriculum days");
-  assert(user2Data.roadmapDays.length === 90, "User 2 has exactly 90 distinct curriculum days");
-  assert(user1Data.weeklyMilestones.length === 13, "Roadmap contains exactly 13 weekly milestones");
-
-  const completedDays = user1Data.roadmapDays.filter((d) => d.status === "completed").length;
-  const inProgressDays = user1Data.roadmapDays.filter((d) => d.status === "in_progress").length;
-  const notStartedDays = user1Data.roadmapDays.filter((d) => d.status === "not_started").length;
-  assert(
-    completedDays + inProgressDays + notStartedDays === 90,
-    "Status partition adds up exactly to 90 days"
-  );
+  // TEST SUITE 3: CLEAN ROADMAP ENGINE (ZERO SAMPLE DATA)
+  console.log("\n[TEST GROUP 3] Clean Roadmap Architecture & Zero Sample Seed");
+  assert(user1Data.roadmapDays.length === 0, "User 1 roadmap days start empty with zero sample data");
+  assert(user2Data.roadmapDays.length === 0, "User 2 roadmap days start empty with zero sample data");
+  assert(user1Data.weeklyMilestones.length === 0, "Weekly milestones start empty with zero sample data");
+  assert(user1Data.roadmap.current_day === 1, "Initial roadmap starts cleanly at Day 1");
 
   // TEST SUITE 4: DAILY PLANNER & STREAK ACCRUAL
   console.log("\n[TEST GROUP 4] Daily Planner & Streak Dynamics");

@@ -39,7 +39,8 @@ export default function AnalyticsPage() {
   const taskCompletionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
   const completedRoadmapDays = roadmapDays.filter((d) => d.status === "completed").length;
-  const roadmapCompletionRate = Math.round((completedRoadmapDays / 90) * 100);
+  const roadmapCompletionRate =
+    roadmapDays.length > 0 ? Math.round((completedRoadmapDays / roadmapDays.length) * 100) : 0;
 
   const totalHours = (profile.total_study_minutes / 60).toFixed(1);
 
@@ -142,7 +143,7 @@ export default function AnalyticsPage() {
               {roadmapCompletionRate}%
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
-              {completedRoadmapDays} of 90 targets verified
+              {completedRoadmapDays} of {roadmapDays.length} targets verified
             </p>
           </div>
 

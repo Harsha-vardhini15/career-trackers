@@ -48,6 +48,15 @@ interface StoreContextType {
   updateTask: (taskId: string, updates: Partial<Task>) => void;
   deleteTask: (taskId: string) => void;
   updateRoadmapDay: (dayNumber: number, updates: Partial<RoadmapDay>) => void;
+  addRoadmapDay: (
+    day: Omit<RoadmapDay, "id" | "roadmap_id" | "user_id" | "created_at" | "updated_at">
+  ) => void;
+  deleteRoadmapDay: (dayId: string) => void;
+  addWeeklyMilestone: (
+    milestone: Omit<WeeklyMilestone, "id" | "roadmap_id" | "user_id">
+  ) => void;
+  deleteWeeklyMilestone: (milestoneId: string) => void;
+  clearRoadmap: () => void;
   addSubject: (subject: Omit<Subject, "id" | "user_id" | "created_at" | "updated_at">) => void;
   addTopic: (topic: Omit<Topic, "id" | "user_id" | "created_at" | "updated_at">) => void;
   updateTopic: (topicId: string, updates: Partial<Topic>) => void;
@@ -110,20 +119,39 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage whenever user changes
   useEffect(() => {
+    const migrationKey = `ct_roadmap_cleared_v1_${userId}`;
+    const alreadyCleared = localStorage.getItem(migrationKey) === "1";
     const raw = localStorage.getItem(storageKey);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        setUserData(parsed);
+        if (!alreadyCleared) {
+          const cleaned = {
+            ...parsed,
+            roadmap: {
+              ...parsed.roadmap,
+              current_day: 1,
+            },
+            roadmapDays: [],
+            weeklyMilestones: [],
+          };
+          localStorage.setItem(storageKey, JSON.stringify(cleaned));
+          localStorage.setItem(migrationKey, "1");
+          setUserData(cleaned);
+        } else {
+          setUserData(parsed);
+        }
       } catch {
         const fresh = createInitialUserData(userId, currentUserEmail, userName);
         setUserData(fresh);
         localStorage.setItem(storageKey, JSON.stringify(fresh));
+        localStorage.setItem(migrationKey, "1");
       }
     } else {
       const fresh = createInitialUserData(userId, currentUserEmail, userName);
       setUserData(fresh);
       localStorage.setItem(storageKey, JSON.stringify(fresh));
+      localStorage.setItem(migrationKey, "1");
     }
     setIsLoaded(true);
   }, [userId, currentUserEmail, userName, storageKey]);
@@ -212,6 +240,72 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     saveState({
       ...userData,
       roadmapDays: updatedDays,
+    });
+  };
+
+  const addRoadmapDay = (
+    dayInput: Omit<RoadmapDay, "id" | "roadmap_id" | "user_id" | "created_at" | "updated_at">
+  ) => {
+    const nowIso = new Date().toISOString();
+    const newDay: RoadmapDay = {
+      ...dayInput,
+      id: `rd-custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      roadmap_id: userData.roadmap.id,
+      user_id: userId,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    const nextDays = [...userData.roadmapDays, newDay].sort(
+      (a, b) => a.day_number - b.day_number
+    );
+    saveState({
+      ...userData,
+      roadmapDays: nextDays,
+    });
+  };
+
+  const deleteRoadmapDay = (dayId: string) => {
+    saveState({
+      ...userData,
+      roadmapDays: userData.roadmapDays.filter((d) => d.id !== dayId),
+    });
+  };
+
+  const addWeeklyMilestone = (
+    milestoneInput: Omit<WeeklyMilestone, "id" | "roadmap_id" | "user_id">
+  ) => {
+    const newMilestone: WeeklyMilestone = {
+      ...milestoneInput,
+      id: `wm-custom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      roadmap_id: userData.roadmap.id,
+      user_id: userId,
+    };
+    const nextMilestones = [...userData.weeklyMilestones, newMilestone].sort(
+      (a, b) => a.week_number - b.week_number
+    );
+    saveState({
+      ...userData,
+      weeklyMilestones: nextMilestones,
+    });
+  };
+
+  const deleteWeeklyMilestone = (milestoneId: string) => {
+    saveState({
+      ...userData,
+      weeklyMilestones: userData.weeklyMilestones.filter((w) => w.id !== milestoneId),
+    });
+  };
+
+  const clearRoadmap = () => {
+    saveState({
+      ...userData,
+      roadmap: {
+        ...userData.roadmap,
+        current_day: 1,
+        updated_at: new Date().toISOString(),
+      },
+      roadmapDays: [],
+      weeklyMilestones: [],
     });
   };
 
@@ -483,6 +577,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateTask,
         deleteTask,
         updateRoadmapDay,
+        addRoadmapDay,
+        deleteRoadmapDay,
+        addWeeklyMilestone,
+        deleteWeeklyMilestone,
+        clearRoadmap,
         addSubject,
         addTopic,
         updateTopic,
@@ -539,6 +638,11 @@ const defaultFallbackContext: StoreContextType = {
   updateTask: () => {},
   deleteTask: () => {},
   updateRoadmapDay: () => {},
+  addRoadmapDay: () => {},
+  deleteRoadmapDay: () => {},
+  addWeeklyMilestone: () => {},
+  deleteWeeklyMilestone: () => {},
+  clearRoadmap: () => {},
   addSubject: () => {},
   addTopic: () => {},
   updateTopic: () => {},

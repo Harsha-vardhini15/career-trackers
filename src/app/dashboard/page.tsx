@@ -54,7 +54,10 @@ export default function DashboardPage() {
     () => roadmapDays.filter((d) => d.status === "completed").length,
     [roadmapDays]
   );
-  const roadmapPercent = Math.round((completedRoadmapDays / 90) * 100);
+  const roadmapPercent =
+    roadmapDays.length > 0
+      ? Math.round((completedRoadmapDays / roadmapDays.length) * 100)
+      : 0;
 
   const todayTasks = useMemo(
     () => tasks.filter((t) => t.due_date === todayStr),
@@ -209,7 +212,7 @@ export default function DashboardPage() {
                 {roadmapPercent}%
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {completedRoadmapDays} / 90 days achieved
+                {completedRoadmapDays} / {roadmapDays.length} days achieved
               </p>
             </div>
             <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full mt-3 overflow-hidden">
@@ -283,32 +286,46 @@ export default function DashboardPage() {
                   Today&apos;s Curriculum Target
                 </span>
                 <span className="text-[11px] font-mono font-medium px-2 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-300">
-                  Day {currentRoadmapDay?.day_number || 1}
+                  {currentRoadmapDay ? `Day ${currentRoadmapDay.day_number}` : "Empty"}
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2">
-                <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
-                  {currentRoadmapDay?.title}
-                </h3>
-                <span className="inline-block text-[11px] font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900">
-                  {currentRoadmapDay?.subject}
-                </span>
-                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
-                  {currentRoadmapDay?.description}
-                </p>
-              </div>
+              {currentRoadmapDay ? (
+                <div className="mt-4 space-y-2">
+                  <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                    {currentRoadmapDay.title}
+                  </h3>
+                  <span className="inline-block text-[11px] font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900">
+                    {currentRoadmapDay.subject}
+                  </span>
+                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
+                    {currentRoadmapDay.description}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 space-y-2">
+                  <h3 className="font-semibold text-sm text-slate-900 dark:text-white">
+                    No Roadmap Targets Added
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    Your personal roadmap starts clean without sample data. Add targets in My Roadmap when ready.
+                  </p>
+                </div>
+              )}
             </div>
 
             <div className="pt-5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-xs text-slate-500">
-                Status: <strong className="text-slate-800 dark:text-slate-200 capitalize">{currentRoadmapDay?.status.replace("_", " ")}</strong>
+                Status:{" "}
+                <strong className="text-slate-800 dark:text-slate-200 capitalize">
+                  {currentRoadmapDay ? currentRoadmapDay.status.replace("_", " ") : "Not Started"}
+                </strong>
               </span>
               <Link
                 href="/roadmap"
                 className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
               >
-                <span>Full Day Target</span>
+                <span>{currentRoadmapDay ? "Full Day Target" : "Open Roadmap"}</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
