@@ -47,7 +47,15 @@ export function useDsaQuest() {
 
   useEffect(() => {
     if (!isLoaded) return;
-    fetchState();
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) {
+        void fetchState();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [isLoaded, currentUserEmail, fetchState]);
 
   const handleMutationResponse = (payload: DsaMutationResponse) => {

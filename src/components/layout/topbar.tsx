@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/lib/store-context";
 import { cn } from "@/lib/utils";
+import { useTodayFormatted } from "@/lib/client-hooks";
 
 interface TopbarProps {
   setMobileOpen: (open: boolean) => void;
@@ -50,18 +51,7 @@ export function Topbar({ setMobileOpen, onOpenQuickAdd }: TopbarProps) {
       ? { title: "DSA Quest — Station", subtitle: "Complete mandatory concepts & problems to unlock the next stage" }
       : { title: "Career Trackers", subtitle: "Personal Development Platform" });
 
-  const [todayFormatted, setTodayFormatted] = useState("Sat, Nov 28, 2026");
-
-  React.useEffect(() => {
-    setTodayFormatted(
-      new Date().toLocaleDateString("en-US", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    );
-  }, []);
+  const todayFormatted = useTodayFormatted();
 
   const toggleTheme = () => {
     const nextTheme = settings.theme === "dark" ? "light" : "dark";

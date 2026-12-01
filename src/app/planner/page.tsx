@@ -19,6 +19,7 @@ import { AppShell } from "@/components/layout/shell";
 import { useStore } from "@/lib/store-context";
 import { Task, PriorityLevel } from "@/types/database";
 import { cn, formatDate } from "@/lib/utils";
+import { useTodayIso } from "@/lib/client-hooks";
 
 export default function DailyPlannerPage() {
   const { tasks, toggleTask, addTask, updateTask, deleteTask, subjects } = useStore();
@@ -31,14 +32,9 @@ export default function DailyPlannerPage() {
   const [inlineTitle, setInlineTitle] = useState("");
   const [inlineSubjectId, setInlineSubjectId] = useState("");
   const [inlinePriority, setInlinePriority] = useState<PriorityLevel>("medium");
-  const [inlineDueDate, setInlineDueDate] = useState("2026-11-28");
-
-  const [todayStr, setTodayStr] = useState("2026-11-28");
-  React.useEffect(() => {
-    const d = new Date().toISOString().split("T")[0];
-    setTodayStr(d);
-    setInlineDueDate(d);
-  }, []);
+  const todayStr = useTodayIso();
+  const [customDueDate, setCustomDueDate] = useState<string | null>(null);
+  const inlineDueDate = customDueDate ?? todayStr;
 
   // Filter tasks based on tabs and criteria
   const categorizedTasks = useMemo(() => {
@@ -176,7 +172,7 @@ export default function DailyPlannerPage() {
           <input
             type="date"
             value={inlineDueDate}
-            onChange={(e) => setInlineDueDate(e.target.value)}
+            onChange={(e) => setCustomDueDate(e.target.value)}
             className="w-full sm:w-36 bg-slate-50 dark:bg-slate-900 px-2.5 py-2 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 focus:outline-none"
           />
 

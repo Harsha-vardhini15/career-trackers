@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { AppShell } from "@/components/layout/shell";
 import { useStore } from "@/lib/store-context";
+import { useHasMounted, useTodayIso } from "@/lib/client-hooks";
 import {
   ResponsiveContainer,
   BarChart,
@@ -44,10 +45,7 @@ export default function DashboardPage() {
     isLoaded,
   } = useStore();
 
-  const [todayStr, setTodayStr] = useState("2026-11-28");
-  React.useEffect(() => {
-    setTodayStr(new Date().toISOString().split("T")[0]);
-  }, []);
+  const todayStr = useTodayIso();
 
   // Compute metrics from actual store data
   const completedRoadmapDays = useMemo(
@@ -109,10 +107,7 @@ export default function DashboardPage() {
     [jobApplications]
   );
 
-  const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const hasMounted = useHasMounted();
 
   if (!hasMounted || !isLoaded) {
     return (

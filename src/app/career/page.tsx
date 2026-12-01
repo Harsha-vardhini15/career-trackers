@@ -423,7 +423,11 @@ export default function CareerPage() {
                     <label className="block text-slate-400 font-medium mb-1">Current Level</label>
                     <select
                       value={skillProficiency}
-                      onChange={(e) => setSkillProficiency(e.target.value as any)}
+                      onChange={(e) =>
+                        setSkillProficiency(
+                          e.target.value as "beginner" | "intermediate" | "advanced" | "expert"
+                        )
+                      }
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-white focus:outline-none"
                     >
                       <option value="beginner">Beginner</option>
@@ -557,7 +561,11 @@ export default function CareerPage() {
                     <label className="block text-slate-400 font-medium mb-1">Category</label>
                     <select
                       value={interviewCategory}
-                      onChange={(e) => setInterviewCategory(e.target.value as any)}
+                      onChange={(e) =>
+                        setInterviewCategory(
+                          e.target.value as "frontend" | "backend" | "system_design" | "behavioral"
+                        )
+                      }
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-white focus:outline-none"
                     >
                       <option value="frontend">Frontend</option>

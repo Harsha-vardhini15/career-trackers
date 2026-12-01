@@ -323,7 +323,16 @@ export default function TimetablePage() {
                     <label className="block text-slate-400 font-medium mb-1">Activity Type</label>
                     <select
                       value={activityType}
-                      onChange={(e) => setActivityType(e.target.value as any)}
+                      onChange={(e) =>
+                        setActivityType(
+                          e.target.value as
+                            | "study"
+                            | "practice"
+                            | "revision"
+                            | "break"
+                            | "interview_prep"
+                        )
+                      }
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                     >
                       <option value="study">Deep Study</option>

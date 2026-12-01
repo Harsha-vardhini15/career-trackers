@@ -345,7 +345,16 @@ export function QuickAddModal({ isOpen, onClose }: QuickAddModalProps) {
                 <label className="block text-slate-600 dark:text-slate-300 mb-1 font-medium">Activity Type</label>
                 <select
                   value={scheduleType}
-                  onChange={(e) => setScheduleType(e.target.value as any)}
+                  onChange={(e) =>
+                    setScheduleType(
+                      e.target.value as
+                        | "study"
+                        | "practice"
+                        | "revision"
+                        | "break"
+                        | "interview_prep"
+                    )
+                  }
                   className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/70 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 >
                   <option value="study">Deep Study</option>

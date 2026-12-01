@@ -28,6 +28,7 @@ import {
   Layers,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/shell";
+import { useHasMounted } from "@/lib/client-hooks";
 import { useStore } from "@/lib/store-context";
 
 export default function AnalyticsPage() {
@@ -92,10 +93,7 @@ export default function AnalyticsPage() {
     });
   }, [roadmapDays]);
 
-  const [hasMounted, setHasMounted] = useState(false);
-  useEffect(() => {
-    setHasMounted(true);
-  }, []);
+  const hasMounted = useHasMounted();
 
   if (!hasMounted || !isLoaded) {
     return (

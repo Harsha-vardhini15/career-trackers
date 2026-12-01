@@ -100,20 +100,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Read active session email from cookie or localStorage on initial mount
   useEffect(() => {
-    let email = DEFAULT_USER_1_EMAIL;
-    const cookieMatch = document.cookie.match(/ct_session=([^;]+)/);
-    if (cookieMatch && cookieMatch[1]) {
-      try {
-        const parsed = JSON.parse(decodeURIComponent(cookieMatch[1]));
-        if (parsed.email) email = parsed.email;
-      } catch {
-        email = decodeURIComponent(cookieMatch[1]);
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      let email = DEFAULT_USER_1_EMAIL;
+      const cookieMatch = document.cookie.match(/ct_session=([^;]+)/);
+      if (cookieMatch && cookieMatch[1]) {
+        try {
+          const parsed = JSON.parse(decodeURIComponent(cookieMatch[1]));
+          if (parsed.email) email = parsed.email;
+        } catch {
+          email = decodeURIComponent(cookieMatch[1]);
+        }
+      } else {
+        const stored = localStorage.getItem("ct_active_user");
+        if (stored) email = stored;
       }
-    } else {
-      const stored = localStorage.getItem("ct_active_user");
-      if (stored) email = stored;
-    }
-    setCurrentUserEmail(email);
+      setCurrentUserEmail(email);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const userId = currentUserEmail.includes("user2") ? "usr-jordan-hayes-002" : "usr-alex-mercer-001";
@@ -127,94 +134,105 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage whenever user changes
   useEffect(() => {
-    const testingRoadmapMigrationKey = `ct_testing_182_roadmap_v2_${userId}`;
-    const hubMigrationKey = `ct_hub_cleared_v1_${userId}`;
-    const testingResMigrationKey = `ct_testing_roadmap_res_v1_${userId}`;
-    const testingRoadmapSynced = localStorage.getItem(testingRoadmapMigrationKey) === "1";
-    const hubCleared = localStorage.getItem(hubMigrationKey) === "1";
-    const testingResAdded = localStorage.getItem(testingResMigrationKey) === "1";
-    const raw = localStorage.getItem(storageKey);
-    if (raw) {
-      try {
-        const parsed = JSON.parse(raw);
-        let nextData = parsed;
-        let mutated = false;
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      const testingRoadmapMigrationKey = `ct_testing_182_roadmap_v2_${userId}`;
+      const hubMigrationKey = `ct_hub_cleared_v1_${userId}`;
+      const testingResMigrationKey = `ct_testing_roadmap_res_v1_${userId}`;
+      const testingRoadmapSynced = localStorage.getItem(testingRoadmapMigrationKey) === "1";
+      const hubCleared = localStorage.getItem(hubMigrationKey) === "1";
+      const testingResAdded = localStorage.getItem(testingResMigrationKey) === "1";
+      const raw = localStorage.getItem(storageKey);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          let nextData = parsed;
+          let mutated = false;
 
-        if (!testingRoadmapSynced) {
-          const built = buildTesting182Roadmap(
-            userId,
-            nextData.roadmap?.id || `rm-${userId}`,
-            nextData.roadmap?.start_date || "2026-12-01"
-          );
-          nextData = {
-            ...nextData,
-            roadmap: {
-              ...nextData.roadmap,
-              title: "Software Testing – 182-Day Growth Tracker",
-              description:
-                "Beginner to Advanced • 26 Weeks • 182 Days (Manual Testing, API & SQL, Java, Selenium, TestNG/POM, Playwright, Jenkins CI/CD & Projects).",
-              current_day: 1,
-            },
-            roadmapDays: built.roadmapDays,
-            weeklyMilestones: built.weeklyMilestones,
-          };
-          localStorage.setItem(testingRoadmapMigrationKey, "1");
-          mutated = true;
-        }
-
-        if (!hubCleared) {
-          nextData = {
-            ...nextData,
-            subjects: [],
-            topics: [],
-          };
-          localStorage.setItem(hubMigrationKey, "1");
-          mutated = true;
-        }
-
-        if (!testingResAdded) {
-          const testingResId = `res-testing-roadmap-182-${userId}`;
-          const existingRes: LearningResource[] = Array.isArray(nextData.resources)
-            ? nextData.resources
-            : [];
-          if (!existingRes.some((r) => r.id === testingResId)) {
-            const nowIso = "2026-12-01T00:00:00.000Z";
+          if (!testingRoadmapSynced) {
+            const built = buildTesting182Roadmap(
+              userId,
+              nextData.roadmap?.id || `rm-${userId}`,
+              nextData.roadmap?.start_date || "2026-12-01"
+            );
             nextData = {
               ...nextData,
-              resources: [
-                {
-                  id: testingResId,
-                  user_id: userId,
-                  title: "Complete Software Testing Roadmap – Day 1 to Day 182",
-                  type: "pdf",
-                  url: "#testing-roadmap-182",
-                  tags: [
-                    "Software Testing",
-                    "Manual Testing",
-                    "Java",
-                    "Selenium",
-                    "Playwright",
-                    "Jenkins",
-                    "182 Days",
-                  ],
-                  notes:
-                    "26-week beginner-to-advanced QA & Automation timetable covering Manual Testing, API & SQL, Java, Selenium, TestNG/Maven/POM, Playwright, Jenkins CI/CD, and 5 portfolio projects.",
-                  created_at: nowIso,
-                  updated_at: nowIso,
-                },
-                ...existingRes,
-              ],
+              roadmap: {
+                ...nextData.roadmap,
+                title: "Software Testing – 182-Day Growth Tracker",
+                description:
+                  "Beginner to Advanced • 26 Weeks • 182 Days (Manual Testing, API & SQL, Java, Selenium, TestNG/POM, Playwright, Jenkins CI/CD & Projects).",
+                current_day: 1,
+              },
+              roadmapDays: built.roadmapDays,
+              weeklyMilestones: built.weeklyMilestones,
             };
+            localStorage.setItem(testingRoadmapMigrationKey, "1");
+            mutated = true;
           }
-          localStorage.setItem(testingResMigrationKey, "1");
-          mutated = true;
-        }
 
-        if (mutated) {
-          localStorage.setItem(storageKey, JSON.stringify(nextData));
+          if (!hubCleared) {
+            nextData = {
+              ...nextData,
+              subjects: [],
+              topics: [],
+            };
+            localStorage.setItem(hubMigrationKey, "1");
+            mutated = true;
+          }
+
+          if (!testingResAdded) {
+            const testingResId = `res-testing-roadmap-182-${userId}`;
+            const existingRes: LearningResource[] = Array.isArray(nextData.resources)
+              ? nextData.resources
+              : [];
+            if (!existingRes.some((r) => r.id === testingResId)) {
+              const nowIso = "2026-12-01T00:00:00.000Z";
+              nextData = {
+                ...nextData,
+                resources: [
+                  {
+                    id: testingResId,
+                    user_id: userId,
+                    title: "Complete Software Testing Roadmap – Day 1 to Day 182",
+                    type: "pdf",
+                    url: "#testing-roadmap-182",
+                    tags: [
+                      "Software Testing",
+                      "Manual Testing",
+                      "Java",
+                      "Selenium",
+                      "Playwright",
+                      "Jenkins",
+                      "182 Days",
+                    ],
+                    notes:
+                      "26-week beginner-to-advanced QA & Automation timetable covering Manual Testing, API & SQL, Java, Selenium, TestNG/Maven/POM, Playwright, Jenkins CI/CD, and 5 portfolio projects.",
+                    created_at: nowIso,
+                    updated_at: nowIso,
+                  },
+                  ...existingRes,
+                ],
+              };
+            }
+            localStorage.setItem(testingResMigrationKey, "1");
+            mutated = true;
+          }
+
+          if (mutated) {
+            localStorage.setItem(storageKey, JSON.stringify(nextData));
+          }
+          setUserData(nextData);
+        } catch {
+          const fresh = createInitialUserData(userId, currentUserEmail, userName);
+          setUserData(fresh);
+          localStorage.setItem(storageKey, JSON.stringify(fresh));
+          localStorage.setItem(testingRoadmapMigrationKey, "1");
+          localStorage.setItem(hubMigrationKey, "1");
+          localStorage.setItem(testingResMigrationKey, "1");
         }
-        setUserData(nextData);
-      } catch {
+      } else {
         const fresh = createInitialUserData(userId, currentUserEmail, userName);
         setUserData(fresh);
         localStorage.setItem(storageKey, JSON.stringify(fresh));
@@ -222,15 +240,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(hubMigrationKey, "1");
         localStorage.setItem(testingResMigrationKey, "1");
       }
-    } else {
-      const fresh = createInitialUserData(userId, currentUserEmail, userName);
-      setUserData(fresh);
-      localStorage.setItem(storageKey, JSON.stringify(fresh));
-      localStorage.setItem(testingRoadmapMigrationKey, "1");
-      localStorage.setItem(hubMigrationKey, "1");
-      localStorage.setItem(testingResMigrationKey, "1");
-    }
-    setIsLoaded(true);
+      setIsLoaded(true);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [userId, currentUserEmail, userName, storageKey]);
 
   // Persist state to localStorage on every change

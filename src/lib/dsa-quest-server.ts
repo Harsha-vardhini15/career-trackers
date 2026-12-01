@@ -1,4 +1,5 @@
 import fs from "fs/promises";
+import os from "os";
 import path from "path";
 import { NextRequest } from "next/server";
 import { createClient as createSupabaseServerClient } from "@/lib/supabase/server";
@@ -21,10 +22,14 @@ export interface AuthenticatedAppUser {
   useSupabase: boolean;
 }
 
-const DATA_DIR = path.join(process.cwd(), ".data");
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DATA_DIR = IS_SERVERLESS
+  ? path.join(os.tmpdir(), "career-trackers-data")
+  : path.join(process.cwd(), ".data");
 const DB_FILE = path.join(DATA_DIR, "dsa-quest-db.json");
 
 type LocalDatabaseFile = Record<string, UserDsaQuestRecord>;
+let memoryFallbackDb: LocalDatabaseFile = {};
 
 function isSupabaseConfigured(): boolean {
   return Boolean(
@@ -105,17 +110,26 @@ async function readLocalDatabase(): Promise<LocalDatabaseFile> {
   try {
     const content = await fs.readFile(DB_FILE, "utf-8");
     const parsed = JSON.parse(content);
-    return parsed && typeof parsed === "object" ? parsed : {};
+    if (parsed && typeof parsed === "object") {
+      memoryFallbackDb = parsed;
+      return parsed;
+    }
+    return memoryFallbackDb;
   } catch {
-    return {};
+    return memoryFallbackDb;
   }
 }
 
 async function writeLocalDatabase(db: LocalDatabaseFile): Promise<void> {
-  await fs.mkdir(DATA_DIR, { recursive: true });
-  const tempFile = `${DB_FILE}.${Date.now()}.tmp`;
-  await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf-8");
-  await fs.rename(tempFile, DB_FILE);
+  memoryFallbackDb = db;
+  try {
+    await fs.mkdir(DATA_DIR, { recursive: true });
+    const tempFile = `${DB_FILE}.${Date.now()}.tmp`;
+    await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf-8");
+    await fs.rename(tempFile, DB_FILE);
+  } catch {
+    // Keep memoryFallbackDb updated if the runtime filesystem is read-only
+  }
 }
 
 async function loadUserRecord(user: AuthenticatedAppUser): Promise<UserDsaQuestRecord> {

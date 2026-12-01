@@ -4,10 +4,15 @@ import React, { isValidElement, useLayoutEffect, useRef, useState } from "react"
 import { HugeiconsIcon } from "@hugeicons/react";
 import "./BranchedMenu.css";
 
+export type BranchedMenuIcon =
+  | React.ReactNode
+  | React.ComponentType<{ className?: string; size?: number; strokeWidth?: number }>
+  | object;
+
 export interface BranchedSubItem {
   value: string;
   label: string;
-  icon?: any;
+  icon?: BranchedMenuIcon;
 }
 
 export interface BranchedSectionItem {
@@ -41,17 +46,26 @@ interface BranchedMenuProps {
 const PAD = 6;
 const MARK = 16;
 
-const renderIcon = (icon: any) => {
+type HugeIconProps = React.ComponentProps<typeof HugeiconsIcon>["icon"];
+
+const renderIcon = (icon: BranchedMenuIcon | undefined) => {
   if (!icon) return null;
   if (isValidElement(icon)) return icon;
   // If it's a React component (function, forwardRef, or memo component like Lucide)
-  if (typeof icon === "function" || (typeof icon === "object" && (icon.$$typeof || icon.render))) {
-    const IconComp = icon;
+  if (
+    typeof icon === "function" ||
+    (typeof icon === "object" && icon !== null && ("$$typeof" in icon || "render" in icon))
+  ) {
+    const IconComp = icon as React.ComponentType<{
+      className?: string;
+      size?: number;
+      strokeWidth?: number;
+    }>;
     return <IconComp className="h-4 w-4" size={16} strokeWidth={1.8} />;
   }
   // Only pass to HugeiconsIcon if it's a valid Hugeicon definition
   if (Array.isArray(icon) || (typeof icon === "object" && icon !== null && "paths" in icon)) {
-    return <HugeiconsIcon icon={icon} size={16} strokeWidth={1.8} />;
+    return <HugeiconsIcon icon={icon as HugeIconProps} size={16} strokeWidth={1.8} />;
   }
   return null;
 };
@@ -93,7 +107,10 @@ export default function BranchedMenu({
   const heads = useRef<(HTMLButtonElement | null)[]>([]);
   const markerRef = useRef<HTMLSpanElement>(null);
   const latest = useRef({ onSelect, onToggle });
-  latest.current = { onSelect, onToggle };
+
+  useLayoutEffect(() => {
+    latest.current = { onSelect, onToggle };
+  });
 
   const activeSection = items.findIndex((it) => it.children?.some((kid) => kid.value === active));
   const markerShown = activeSection >= 0 && open.has(activeSection);
