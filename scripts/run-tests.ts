@@ -91,11 +91,26 @@ async function runTestSuite() {
   assert(isUser1Allowed, "Authorized User 1 is permitted");
   assert(isUser2Allowed, "Authorized User 2 is permitted");
 
-  // TEST SUITE 3: CLEAN ROADMAP & LEARNING HUB ENGINE (ZERO SAMPLE DATA)
-  console.log("\n[TEST GROUP 3] Clean Roadmap & Learning Hub Architecture (Zero Sample Seed)");
-  assert(user1Data.roadmapDays.length === 0, "User 1 roadmap days start empty with zero sample data");
-  assert(user2Data.roadmapDays.length === 0, "User 2 roadmap days start empty with zero sample data");
-  assert(user1Data.weeklyMilestones.length === 0, "Weekly milestones start empty with zero sample data");
+  // TEST SUITE 3: 182-DAY SOFTWARE TESTING ROADMAP ENGINE
+  console.log("\n[TEST GROUP 3] 182-Day Software Testing Roadmap & Clean Initial Status");
+  assert(user1Data.roadmapDays.length === 182, "User 1 has all 182 extracted Software Testing daily tasks");
+  assert(user2Data.roadmapDays.length === 182, "User 2 has all 182 extracted Software Testing daily tasks");
+  assert(user1Data.weeklyMilestones.length === 26, "Roadmap contains all 26 weekly phases");
+  assert(
+    user1Data.roadmapDays.every((d) => d.status === "not_started"),
+    "All 182 roadmap days start cleanly at not_started with zero fake progress"
+  );
+  assert(
+    user1Data.roadmapDays[0].title === "Day 1: Introduction to software and software testing" &&
+      user1Data.roadmapDays[0].practical_task === "Identify 10 possible defects in a familiar website" &&
+      user1Data.roadmapDays[0].expected_output === "10 observations",
+    "Day 1 topic, practical task, and expected output match CSV extraction"
+  );
+  assert(
+    user1Data.roadmapDays[181].day_number === 182 &&
+      user1Data.roadmapDays[181].title === "Day 182: Complete mock interview",
+    "Day 182 final mock interview target matches CSV extraction"
+  );
   assert(user1Data.subjects.length === 0 && user2Data.subjects.length === 0, "Learning Hub subjects start empty with zero sample data");
   assert(user1Data.topics.length === 0 && user2Data.topics.length === 0, "Learning Hub topics start empty with zero sample data");
   assert(user1Data.roadmap.current_day === 1, "Initial roadmap starts cleanly at Day 1");

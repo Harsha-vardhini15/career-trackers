@@ -21,6 +21,7 @@ import {
   ProgressLog,
 } from "@/types/database";
 import { createInitialUserData } from "@/lib/data-layer";
+import { buildTesting182Roadmap } from "@/lib/testing-roadmap-182-seed";
 
 interface StoreContextType {
   currentUserEmail: string;
@@ -126,10 +127,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage whenever user changes
   useEffect(() => {
-    const roadmapMigrationKey = `ct_roadmap_cleared_v1_${userId}`;
+    const testingRoadmapMigrationKey = `ct_testing_182_roadmap_v2_${userId}`;
     const hubMigrationKey = `ct_hub_cleared_v1_${userId}`;
     const testingResMigrationKey = `ct_testing_roadmap_res_v1_${userId}`;
-    const roadmapCleared = localStorage.getItem(roadmapMigrationKey) === "1";
+    const testingRoadmapSynced = localStorage.getItem(testingRoadmapMigrationKey) === "1";
     const hubCleared = localStorage.getItem(hubMigrationKey) === "1";
     const testingResAdded = localStorage.getItem(testingResMigrationKey) === "1";
     const raw = localStorage.getItem(storageKey);
@@ -139,17 +140,25 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         let nextData = parsed;
         let mutated = false;
 
-        if (!roadmapCleared) {
+        if (!testingRoadmapSynced) {
+          const built = buildTesting182Roadmap(
+            userId,
+            nextData.roadmap?.id || `rm-${userId}`,
+            nextData.roadmap?.start_date || "2026-12-01"
+          );
           nextData = {
             ...nextData,
             roadmap: {
               ...nextData.roadmap,
+              title: "Software Testing – 182-Day Growth Tracker",
+              description:
+                "Beginner to Advanced • 26 Weeks • 182 Days (Manual Testing, API & SQL, Java, Selenium, TestNG/POM, Playwright, Jenkins CI/CD & Projects).",
               current_day: 1,
             },
-            roadmapDays: [],
-            weeklyMilestones: [],
+            roadmapDays: built.roadmapDays,
+            weeklyMilestones: built.weeklyMilestones,
           };
-          localStorage.setItem(roadmapMigrationKey, "1");
+          localStorage.setItem(testingRoadmapMigrationKey, "1");
           mutated = true;
         }
 
@@ -209,7 +218,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         const fresh = createInitialUserData(userId, currentUserEmail, userName);
         setUserData(fresh);
         localStorage.setItem(storageKey, JSON.stringify(fresh));
-        localStorage.setItem(roadmapMigrationKey, "1");
+        localStorage.setItem(testingRoadmapMigrationKey, "1");
         localStorage.setItem(hubMigrationKey, "1");
         localStorage.setItem(testingResMigrationKey, "1");
       }
@@ -217,7 +226,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const fresh = createInitialUserData(userId, currentUserEmail, userName);
       setUserData(fresh);
       localStorage.setItem(storageKey, JSON.stringify(fresh));
-      localStorage.setItem(roadmapMigrationKey, "1");
+      localStorage.setItem(testingRoadmapMigrationKey, "1");
       localStorage.setItem(hubMigrationKey, "1");
       localStorage.setItem(testingResMigrationKey, "1");
     }

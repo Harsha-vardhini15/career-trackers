@@ -72,9 +72,13 @@ export default function AnalyticsPage() {
     }));
   }, []);
 
-  // Roadmap velocity by weeks
+  // Roadmap velocity by weeks (all 26 weeks)
   const weeklyVelocityData = useMemo(() => {
-    return Array.from({ length: 13 }, (_, i) => {
+    const totalWeeks = Math.max(
+      Math.ceil(roadmapDays.length / 7),
+      26
+    );
+    return Array.from({ length: totalWeeks }, (_, i) => {
       const weekNum = i + 1;
       const weekDays = roadmapDays.filter(
         (d) => d.day_number >= (weekNum - 1) * 7 + 1 && d.day_number <= weekNum * 7
@@ -308,7 +312,7 @@ export default function AnalyticsPage() {
         <div className="rounded-2xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm">
           <div className="flex items-center justify-between pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
             <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
-              13-Week Milestone Velocity (Completed Days / 7 Target)
+              26-Week Milestone Velocity (Completed Days / 7 Target)
             </h3>
             <span className="text-xs text-slate-400">Roadmap Lifecycle</span>
           </div>

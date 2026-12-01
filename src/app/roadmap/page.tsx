@@ -12,6 +12,8 @@ import {
   X,
   Plus,
   Trash2,
+  Target,
+  Laptop,
 } from "lucide-react";
 import { AppShell } from "@/components/layout/shell";
 import { useStore } from "@/lib/store-context";
@@ -35,6 +37,7 @@ export default function RoadmapPage() {
   const [activeView, setActiveView] = useState<"list" | "calendar" | "timeline" | "weekly">("list");
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedSubject, setSelectedSubject] = useState("all");
+  const [selectedWeek, setSelectedWeek] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState("all");
   const [editingDay, setEditingDay] = useState<RoadmapDay | null>(null);
 
@@ -44,10 +47,11 @@ export default function RoadmapPage() {
   const [newDayDate, setNewDayDate] = useState<string>(roadmap.start_date || "2026-12-01");
   const [newDayTitle, setNewDayTitle] = useState("");
   const [newDaySubject, setNewDaySubject] = useState(
-    subjects[0]?.name || "Frontend Architecture"
+    subjects[0]?.name || "Manual Testing – Fundamentals"
   );
   const [newDayPriority, setNewDayPriority] = useState<"low" | "medium" | "high">("medium");
-  const [newDayDesc, setNewDayDesc] = useState("");
+  const [newDayTask, setNewDayTask] = useState("");
+  const [newDayOutput, setNewDayOutput] = useState("");
 
   // Add Weekly Milestone Modal state
   const [addMilestoneOpen, setAddMilestoneOpen] = useState(false);
@@ -68,41 +72,64 @@ export default function RoadmapPage() {
     () => roadmapDays.filter((d) => d.status === "completed").length,
     [roadmapDays]
   );
+  const inProgressDays = useMemo(
+    () => roadmapDays.filter((d) => d.status === "in_progress").length,
+    [roadmapDays]
+  );
   const totalDays = roadmapDays.length;
+  const totalPlannedHours = useMemo(
+    () => roadmapDays.reduce((acc, d) => acc + (d.planned_hours ?? 2.75), 0),
+    [roadmapDays]
+  );
   const completionPercentage =
     totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
 
-  // Distinct subjects
+  // Distinct phases / subjects
   const subjectsList = useMemo(() => {
     return Array.from(new Set(roadmapDays.map((d) => d.subject)));
   }, [roadmapDays]);
 
+  const weeksList = useMemo(() => {
+    const nums = new Set(
+      roadmapDays.map((d) => d.week_number || Math.ceil(d.day_number / 7))
+    );
+    return Array.from(nums).sort((a, b) => a - b);
+  }, [roadmapDays]);
+
   // Filtered days
   const filteredDays = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return roadmapDays.filter((d) => {
+      const weekNum = d.week_number || Math.ceil(d.day_number / 7);
       const matchSearch =
-        d.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (d.description && d.description.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        `Day ${d.day_number}`.toLowerCase().includes(searchQuery.toLowerCase());
+        !q ||
+        d.title.toLowerCase().includes(q) ||
+        d.subject.toLowerCase().includes(q) ||
+        (d.practical_task && d.practical_task.toLowerCase().includes(q)) ||
+        (d.expected_output && d.expected_output.toLowerCase().includes(q)) ||
+        (d.description && d.description.toLowerCase().includes(q)) ||
+        `day ${d.day_number}`.includes(q);
       const matchSubj = selectedSubject === "all" || d.subject === selectedSubject;
+      const matchWeek = selectedWeek === "all" || String(weekNum) === selectedWeek;
       const matchStat = selectedStatus === "all" || d.status === selectedStatus;
-      return matchSearch && matchSubj && matchStat;
+      return matchSearch && matchSubj && matchWeek && matchStat;
     });
-  }, [roadmapDays, searchQuery, selectedSubject, selectedStatus]);
+  }, [roadmapDays, searchQuery, selectedSubject, selectedWeek, selectedStatus]);
 
   const openAddDayModal = () => {
     const maxDay = roadmapDays.reduce((m, d) => Math.max(m, d.day_number), 0);
-    setNewDayNumber(Math.min(maxDay + 1, 90));
+    setNewDayNumber(Math.min(maxDay + 1, 182));
     setNewDayTitle("");
-    setNewDayDesc("");
-    setNewDaySubject(subjects[0]?.name || "Frontend Architecture");
+    setNewDayTask("");
+    setNewDayOutput("");
+    setNewDaySubject(subjects[0]?.name || subjectsList[0] || "Manual Testing – Fundamentals");
     setNewDayPriority("medium");
     setAddDayOpen(true);
   };
 
   const openAddMilestoneModal = () => {
     const maxWeek = weeklyMilestones.reduce((m, w) => Math.max(m, w.week_number), 0);
-    setNewWeekNum(Math.min(maxWeek + 1, 13));
+    setNewWeekNum(Math.min(maxWeek + 1, 26));
     setNewWeekTitle("");
     setNewWeekDesc("");
     setAddMilestoneOpen(true);
@@ -111,12 +138,17 @@ export default function RoadmapPage() {
   const handleCreateDay = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDayTitle.trim()) return;
+    const dayNum = Math.max(1, Math.min(182, Number(newDayNumber) || 1));
     addRoadmapDay({
-      day_number: Math.max(1, Math.min(90, Number(newDayNumber) || 1)),
+      day_number: dayNum,
+      week_number: Math.ceil(dayNum / 7),
       target_date: newDayDate || roadmap.start_date,
       title: newDayTitle.trim(),
       subject: newDaySubject,
-      description: newDayDesc.trim() || undefined,
+      practical_task: newDayTask.trim() || undefined,
+      expected_output: newDayOutput.trim() || undefined,
+      planned_hours: 2.75,
+      description: newDayTask.trim() || undefined,
       priority: newDayPriority,
       status: "not_started",
     });
@@ -127,7 +159,7 @@ export default function RoadmapPage() {
     e.preventDefault();
     if (!newWeekTitle.trim()) return;
     addWeeklyMilestone({
-      week_number: Math.max(1, Math.min(13, Number(newWeekNum) || 1)),
+      week_number: Math.max(1, Math.min(26, Number(newWeekNum) || 1)),
       title: newWeekTitle.trim(),
       description: newWeekDesc.trim() || undefined,
       status: "pending",
@@ -179,13 +211,22 @@ export default function RoadmapPage() {
                 height={24}
                 className="w-6 h-6 object-contain drop-shadow-[0_2px_6px_rgba(234,179,8,0.4)]"
               />
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-                Personal Learning Roadmap
+              <h1 className="text-xl font-slab font-bold text-slate-900 dark:text-white">
+                {roadmap.title || "Software Testing – 182-Day Growth Tracker"}
               </h1>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Build and track your custom daily curriculum targets and weekly milestones. Start date: {roadmap.start_date}.
+              {roadmap.description || `Start date: ${roadmap.start_date}`}
             </p>
+            <div className="flex flex-wrap items-center gap-3 pt-1 text-[11px] text-slate-400">
+              <span>{totalDays} Daily Targets</span>
+              <span>•</span>
+              <span>{weeklyMilestones.length} Weekly Phases</span>
+              <span>•</span>
+              <span>{inProgressDays} In Progress</span>
+              <span>•</span>
+              <span>{totalPlannedHours.toFixed(1)} Planned Hours</span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-4 shrink-0">
@@ -241,7 +282,7 @@ export default function RoadmapPage() {
         </div>
 
         {/* Control Toolbar: Views + Filters + Search */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 p-3 rounded-xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800">
           {/* View Mode Tabs */}
           <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-lg text-xs font-medium overflow-x-auto">
             <button
@@ -253,7 +294,7 @@ export default function RoadmapPage() {
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               )}
             >
-              Day List ({roadmapDays.length})
+              Daily Tasks ({filteredDays.length})
             </button>
             <button
               onClick={() => setActiveView("weekly")}
@@ -264,7 +305,7 @@ export default function RoadmapPage() {
                   : "text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
               )}
             >
-              Weekly Milestones ({weeklyMilestones.length})
+              Weekly Phases ({weeklyMilestones.length})
             </button>
             <button
               onClick={() => setActiveView("timeline")}
@@ -291,24 +332,37 @@ export default function RoadmapPage() {
           </div>
 
           {/* Search & Filters */}
-          <div className="flex items-center gap-2">
-            <div className="relative flex-1 sm:w-48">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="relative flex-1 min-w-[180px]">
               <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search targets or days..."
+                placeholder="Search day, concept, task..."
                 className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 focus:outline-none focus:ring-1 focus:ring-blue-500"
               />
             </div>
 
             <select
-              value={selectedSubject}
-              onChange={(e) => setSelectedSubject(e.target.value)}
+              value={selectedWeek}
+              onChange={(e) => setSelectedWeek(e.target.value)}
               className="py-1.5 px-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 focus:outline-none"
             >
-              <option value="all">All Subjects</option>
+              <option value="all">All Weeks (1–26)</option>
+              {weeksList.map((w) => (
+                <option key={w} value={String(w)}>
+                  Week {w}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedSubject}
+              onChange={(e) => setSelectedSubject(e.target.value)}
+              className="py-1.5 px-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 focus:outline-none max-w-[200px]"
+            >
+              <option value="all">All Phases</option>
               {subjectsList.map((s) => (
                 <option key={s} value={s}>{s}</option>
               ))}
@@ -320,7 +374,7 @@ export default function RoadmapPage() {
               className="py-1.5 px-2 text-xs rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 focus:outline-none"
             >
               <option value="all">All Statuses</option>
-              <option value="not_started">Not Started</option>
+              <option value="not_started">Pending / Not Started</option>
               <option value="in_progress">In Progress</option>
               <option value="completed">Completed</option>
             </select>
@@ -338,7 +392,7 @@ export default function RoadmapPage() {
                     No Roadmap Targets Added
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                    Your roadmap is empty with zero sample data. Start building your own schedule by adding your first daily target.
+                    Start building your schedule by adding your first daily target.
                   </p>
                 </div>
                 <button
@@ -359,6 +413,7 @@ export default function RoadmapPage() {
                 {filteredDays.map((day) => {
                   const isDone = day.status === "completed";
                   const inProgress = day.status === "in_progress";
+                  const weekNum = day.week_number || Math.ceil(day.day_number / 7);
                   return (
                     <div
                       key={day.id}
@@ -371,16 +426,21 @@ export default function RoadmapPage() {
                           : "bg-white dark:bg-[#111827] border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700"
                       )}
                     >
-                      <div>
-                        {/* Day & Date Header */}
-                        <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100 dark:border-slate-800">
-                          <div className="flex items-center gap-2">
+                      <div className="space-y-2">
+                        {/* Day & Week Header */}
+                        <div className="flex items-center justify-between pb-2 border-b border-slate-100 dark:border-slate-800">
+                          <div className="flex items-center gap-1.5">
                             <span className="font-mono font-bold text-slate-900 dark:text-white">
                               Day {day.day_number}
                             </span>
-                            <span className="text-[10px] text-slate-400">
-                              {formatDate(day.target_date)}
+                            <span className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-500 dark:text-slate-300">
+                              W{weekNum}
                             </span>
+                            {day.planned_hours && (
+                              <span className="text-[10px] text-slate-400">
+                                {day.planned_hours}h
+                              </span>
+                            )}
                           </div>
 
                           <div className="flex items-center gap-1.5">
@@ -404,16 +464,39 @@ export default function RoadmapPage() {
                           </div>
                         </div>
 
-                        {/* Title and Subject */}
-                        <h4 className="font-semibold text-slate-900 dark:text-white leading-snug line-clamp-2">
-                          {day.title}
-                        </h4>
-                        <span className="inline-block mt-1 text-[10px] text-blue-600 dark:text-blue-400 font-medium">
-                          {day.subject}
-                        </span>
+                        {/* Title and Phase */}
+                        <div>
+                          <span className="inline-block mb-1 text-[10px] text-blue-600 dark:text-blue-400 font-semibold">
+                            {day.subject}
+                          </span>
+                          <h4 className="font-semibold text-slate-900 dark:text-white leading-snug">
+                            {day.title}
+                          </h4>
+                        </div>
+
+                        {/* Practical Task & Expected Output */}
+                        {day.practical_task && (
+                          <div className="rounded-lg bg-slate-50 dark:bg-slate-900/50 border border-slate-200/70 dark:border-slate-800 p-2 space-y-1 text-[11px]">
+                            <div className="flex items-start gap-1.5 text-slate-700 dark:text-slate-300">
+                              <Laptop className="h-3.5 w-3.5 text-blue-400 shrink-0 mt-0.5" />
+                              <span>
+                                <strong className="text-slate-900 dark:text-white">Task:</strong>{" "}
+                                {day.practical_task}
+                              </span>
+                            </div>
+                            {day.expected_output && (
+                              <div className="flex items-start gap-1.5 text-emerald-600 dark:text-emerald-300">
+                                <Target className="h-3.5 w-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                                <span>
+                                  <strong>Output:</strong> {day.expected_output}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         {day.notes && (
-                          <p className="mt-2 text-[11px] text-slate-500 dark:text-slate-400 italic line-clamp-2 bg-slate-50 dark:bg-slate-900/40 p-1.5 rounded">
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 italic line-clamp-2 bg-slate-50 dark:bg-slate-900/40 p-1.5 rounded">
                             Note: {day.notes}
                           </p>
                         )}
@@ -445,7 +528,7 @@ export default function RoadmapPage() {
                           ) : (
                             <>
                               <div className="h-2 w-2 rounded-full bg-slate-400" />
-                              <span>Not Started</span>
+                              <span>Pending</span>
                             </>
                           )}
                         </button>
@@ -465,7 +548,7 @@ export default function RoadmapPage() {
           </div>
         )}
 
-        {/* View 2: Weekly Milestones Overview */}
+        {/* View 2: Weekly Phases Overview (Weeks 1-26) */}
         {activeView === "weekly" && (
           weeklyMilestones.length === 0 ? (
             <div className="text-center py-14 px-4 rounded-2xl bg-white dark:bg-[#111827] border border-dashed border-slate-300 dark:border-slate-800 space-y-3">
@@ -492,8 +575,9 @@ export default function RoadmapPage() {
               {weeklyMilestones.map((wm) => {
                 const weekDays = roadmapDays.filter(
                   (d) =>
-                    d.day_number >= (wm.week_number - 1) * 7 + 1 &&
-                    d.day_number <= wm.week_number * 7
+                    (d.week_number && d.week_number === wm.week_number) ||
+                    (d.day_number >= (wm.week_number - 1) * 7 + 1 &&
+                      d.day_number <= wm.week_number * 7)
                 );
                 const weekCompleted = weekDays.filter((d) => d.status === "completed").length;
                 const weekDenominator = weekDays.length > 0 ? weekDays.length : 7;
@@ -502,7 +586,7 @@ export default function RoadmapPage() {
                 return (
                   <div
                     key={wm.id}
-                    className="rounded-xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between text-xs"
+                    className="rounded-xl p-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between text-xs hover:border-blue-500/40 transition-colors"
                   >
                     <div>
                       <div className="flex items-center justify-between pb-2 mb-3 border-b border-slate-100 dark:border-slate-800">
@@ -535,17 +619,29 @@ export default function RoadmapPage() {
                       </p>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800">
-                      <div className="flex justify-between text-[11px] mb-1 font-medium">
-                        <span className="text-slate-500">Milestone Velocity</span>
-                        <span className="text-blue-500">{weekPercent}%</span>
+                    <div className="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                      <div>
+                        <div className="flex justify-between text-[11px] mb-1 font-medium">
+                          <span className="text-slate-500">Milestone Velocity</span>
+                          <span className="text-blue-500">{weekPercent}%</span>
+                        </div>
+                        <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                          <div
+                            className="bg-purple-600 h-full rounded-full transition-all duration-300"
+                            style={{ width: `${weekPercent}%` }}
+                          />
+                        </div>
                       </div>
-                      <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-purple-600 h-full rounded-full transition-all duration-300"
-                          style={{ width: `${weekPercent}%` }}
-                        />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedWeek(String(wm.week_number));
+                          setActiveView("list");
+                        }}
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 py-1.5 text-[11px] font-semibold text-blue-500 hover:text-blue-400 transition-colors"
+                      >
+                        View Week {wm.week_number} Daily Tasks →
+                      </button>
                     </div>
                   </div>
                 );
@@ -558,11 +654,11 @@ export default function RoadmapPage() {
         {activeView === "timeline" && (
           filteredDays.length === 0 ? (
             <div className="text-center py-12 text-slate-400 text-xs rounded-xl bg-white dark:bg-[#111827] border border-dashed border-slate-300 dark:border-slate-800">
-              No roadmap targets to display on timeline. Add targets to visualize your progression.
+              No roadmap targets match your filter.
             </div>
           ) : (
             <div className="relative pl-6 space-y-4 border-l-2 border-slate-200 dark:border-slate-800">
-              {filteredDays.slice(0, 30).map((day) => (
+              {filteredDays.map((day) => (
                 <div key={day.id} className="relative group">
                   <div
                     className={cn(
@@ -577,15 +673,24 @@ export default function RoadmapPage() {
 
                   <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                     <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <span className="font-bold text-slate-900 dark:text-white">Day {day.day_number}</span>
-                        <span className="text-slate-400 text-[10px]">{formatDate(day.target_date)}</span>
+                      <div className="flex flex-wrap items-center gap-2 mb-1">
+                        <span className="font-bold text-slate-900 dark:text-white">
+                          Day {day.day_number}
+                        </span>
+                        <span className="text-slate-400 text-[10px]">
+                          Week {day.week_number || Math.ceil(day.day_number / 7)}
+                        </span>
                         <span className="text-[10px] px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-medium">
                           {day.subject}
                         </span>
                       </div>
                       <p className="font-medium text-slate-800 dark:text-slate-200">{day.title}</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{day.description}</p>
+                      {day.practical_task && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">
+                          <strong>Task:</strong> {day.practical_task}{" "}
+                          {day.expected_output ? `• Output: ${day.expected_output}` : ""}
+                        </p>
+                      )}
                     </div>
 
                     <div className="flex items-center gap-2 shrink-0">
@@ -600,7 +705,7 @@ export default function RoadmapPage() {
                             : "bg-slate-100 dark:bg-slate-800 text-slate-400"
                         )}
                       >
-                        {day.status.replace("_", " ")}
+                        {day.status === "not_started" ? "pending" : day.status.replace("_", " ")}
                       </button>
                       <button
                         onClick={() => openEditModal(day)}
@@ -616,12 +721,12 @@ export default function RoadmapPage() {
           )
         )}
 
-        {/* View 4: Calendar Matrix */}
+        {/* View 4: Calendar Matrix (Day 1 - 182) */}
         {activeView === "calendar" && (
           <div className="rounded-2xl p-6 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <span className="text-xs font-semibold text-slate-900 dark:text-white">
-                Interactive Completion Matrix
+                {roadmapDays.length}-Day Interactive Completion Matrix
               </span>
               <div className="flex items-center gap-3 text-[11px] text-slate-400">
                 <div className="flex items-center gap-1.5">
@@ -634,7 +739,7 @@ export default function RoadmapPage() {
                 </div>
                 <div className="flex items-center gap-1.5">
                   <div className="h-3 w-3 rounded bg-slate-200 dark:bg-slate-800" />
-                  <span>Not Started</span>
+                  <span>Pending</span>
                 </div>
               </div>
             </div>
@@ -644,7 +749,7 @@ export default function RoadmapPage() {
                 No roadmap targets scheduled yet.
               </div>
             ) : (
-              <div className="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-15 gap-2">
+              <div className="grid grid-cols-7 sm:grid-cols-14 gap-2">
                 {roadmapDays.map((d) => (
                   <button
                     key={d.id}
@@ -677,7 +782,7 @@ export default function RoadmapPage() {
                     Day {editingDay.day_number} Details & Target Editor
                   </h3>
                   <span className="text-[11px] text-slate-400">
-                    Scheduled Date: {formatDate(editingDay.target_date)}
+                    {editingDay.subject} • Scheduled: {formatDate(editingDay.target_date)}
                   </span>
                 </div>
                 <button
@@ -688,9 +793,25 @@ export default function RoadmapPage() {
                 </button>
               </div>
 
+              {(editingDay.practical_task || editingDay.expected_output) && (
+                <div className="mt-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 p-3 text-xs space-y-1">
+                  {editingDay.practical_task && (
+                    <p className="text-slate-700 dark:text-slate-300">
+                      <strong className="text-blue-400">Practical Task:</strong>{" "}
+                      {editingDay.practical_task}
+                    </p>
+                  )}
+                  {editingDay.expected_output && (
+                    <p className="text-emerald-600 dark:text-emerald-300">
+                      <strong>Expected Output:</strong> {editingDay.expected_output}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <form onSubmit={saveEdit} className="mt-4 space-y-4 text-xs">
                 <div>
-                  <label className="block text-slate-400 font-medium mb-1">Target Title</label>
+                  <label className="block text-slate-400 font-medium mb-1">Topic to Study</label>
                   <input
                     type="text"
                     value={editTitle}
@@ -708,7 +829,7 @@ export default function RoadmapPage() {
                       onChange={(e) => setEditStatus(e.target.value as StatusType)}
                       className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                     >
-                      <option value="not_started">Not Started</option>
+                      <option value="not_started">Pending</option>
                       <option value="in_progress">In Progress</option>
                       <option value="completed">Completed</option>
                     </select>
@@ -730,13 +851,13 @@ export default function RoadmapPage() {
 
                 <div>
                   <label className="block text-slate-400 font-medium mb-1">
-                    Personal Learning Notes & Takeaways
+                    Notes / Reflection
                   </label>
                   <textarea
                     rows={4}
                     value={editNotes}
                     onChange={(e) => setEditNotes(e.target.value)}
-                    placeholder="Log architectural insights, bugs solved, or links to code commits..."
+                    placeholder="Log insights, bugs found, test scripts created, or quiz scores..."
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                   />
                 </div>
@@ -788,14 +909,14 @@ export default function RoadmapPage() {
                   <X className="h-5 w-5" />
                 </button>
               </div>
-              <form onSubmit={handleCreateDay} className="mt-4 space-y-4 text-xs">
+              <form onSubmit={handleCreateDay} className="mt-4 space-y-3.5 text-xs">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Day Number (1-90)</label>
+                    <label className="block text-slate-400 font-medium mb-1">Day Number (1–182)</label>
                     <input
                       type="number"
                       min={1}
-                      max={90}
+                      max={182}
                       value={newDayNumber}
                       onChange={(e) => setNewDayNumber(Number(e.target.value))}
                       required
@@ -814,39 +935,27 @@ export default function RoadmapPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-medium mb-1">Target Title</label>
+                  <label className="block text-slate-400 font-medium mb-1">Topic to Study</label>
                   <input
                     type="text"
                     value={newDayTitle}
                     onChange={(e) => setNewDayTitle(e.target.value)}
-                    placeholder="e.g. Solve Sliding Window Patterns"
+                    placeholder="e.g. Day 183: Extra Mock Practice"
                     required
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-slate-400 font-medium mb-1">Subject</label>
-                    {subjects.length > 0 ? (
-                      <select
-                        value={newDaySubject}
-                        onChange={(e) => setNewDaySubject(e.target.value)}
-                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
-                      >
-                        {subjects.map((s) => (
-                          <option key={s.id} value={s.name}>{s.name}</option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        type="text"
-                        value={newDaySubject}
-                        onChange={(e) => setNewDaySubject(e.target.value)}
-                        placeholder="e.g. DSA / Frontend / Backend"
-                        required
-                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
-                      />
-                    )}
+                    <label className="block text-slate-400 font-medium mb-1">Phase / Subject</label>
+                    <input
+                      type="text"
+                      value={newDaySubject}
+                      onChange={(e) => setNewDaySubject(e.target.value)}
+                      placeholder="Manual Testing – Fundamentals"
+                      required
+                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                    />
                   </div>
                   <div>
                     <label className="block text-slate-400 font-medium mb-1">Priority</label>
@@ -862,12 +971,22 @@ export default function RoadmapPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-slate-400 font-medium mb-1">Description (Optional)</label>
-                  <textarea
-                    rows={3}
-                    value={newDayDesc}
-                    onChange={(e) => setNewDayDesc(e.target.value)}
-                    placeholder="Notes or focus goals..."
+                  <label className="block text-slate-400 font-medium mb-1">Practical Task</label>
+                  <input
+                    type="text"
+                    value={newDayTask}
+                    onChange={(e) => setNewDayTask(e.target.value)}
+                    placeholder="e.g. Write 15 detailed test cases"
+                    className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-slate-400 font-medium mb-1">Expected Output</label>
+                  <input
+                    type="text"
+                    value={newDayOutput}
+                    onChange={(e) => setNewDayOutput(e.target.value)}
+                    placeholder="e.g. 15 test cases"
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
                   />
                 </div>
@@ -907,11 +1026,11 @@ export default function RoadmapPage() {
               </div>
               <form onSubmit={handleCreateMilestone} className="mt-4 space-y-4 text-xs">
                 <div>
-                  <label className="block text-slate-400 font-medium mb-1">Week Number (1-13)</label>
+                  <label className="block text-slate-400 font-medium mb-1">Week Number (1–26)</label>
                   <input
                     type="number"
                     min={1}
-                    max={13}
+                    max={26}
                     value={newWeekNum}
                     onChange={(e) => setNewWeekNum(Number(e.target.value))}
                     required
@@ -924,7 +1043,7 @@ export default function RoadmapPage() {
                     type="text"
                     value={newWeekTitle}
                     onChange={(e) => setNewWeekTitle(e.target.value)}
-                    placeholder="e.g. Complete Graph Traversal Foundations"
+                    placeholder="e.g. Playwright CI/CD Pipeline Complete"
                     required
                     className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
                   />

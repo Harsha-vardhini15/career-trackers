@@ -139,7 +139,7 @@ export default function DashboardPage() {
               </span>
             </div>
             <h1 className="text-xl sm:text-2xl font-slab font-bold tracking-tight text-white">
-              Stay disciplined. Day {roadmap.current_day} of your 90-day trajectory.
+              Stay disciplined. Day {roadmap.current_day} of your {roadmapDays.length || 182}-day trajectory.
             </h1>
             <p className="text-xs text-slate-400 mt-1">
               You have {tasksRemaining} target{tasksRemaining === 1 ? "" : "s"} remaining today. Overall roadmap progress is at {roadmapPercent}%.
@@ -198,7 +198,7 @@ export default function DashboardPage() {
           {/* 90-Day Roadmap Progress */}
           <div className="rounded-xl p-4 bg-white dark:bg-[#111827] border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col justify-between">
             <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-2">
-              <span className="text-xs font-medium">90-Day Roadmap</span>
+              <span className="text-xs font-medium">182-Day Roadmap</span>
               <Image
                 src="/compass.png"
                 alt="Roadmap Compass"

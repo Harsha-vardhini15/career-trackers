@@ -24,7 +24,7 @@ interface TopbarProps {
 
 const routeTitles: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "Overview", subtitle: "Real-time personal performance & learning metrics" },
-  "/roadmap": { title: "90-Day Roadmap", subtitle: "Mastery curriculum, daily milestones & execution progress" },
+  "/roadmap": { title: "182-Day Roadmap", subtitle: "Software Testing daily concepts, practical tasks & 26 weekly milestones" },
   "/dsa-quest": { title: "DSA Quest", subtitle: "7 Weeks, 7 Stations — Gamified algorithmic mastery roadmap" },
   "/pattern-clues": { title: "Pattern Clues", subtitle: "20-clue problem decoder & multi-pattern constraint reference" },
   "/hub": { title: "Learning Hub", subtitle: "Subjects, curated topics, notes and reference documentation" },

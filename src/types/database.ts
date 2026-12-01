@@ -51,10 +51,14 @@ export interface RoadmapDay {
   roadmap_id: string;
   user_id: string;
   day_number: number;
+  week_number?: number;
   target_date: string;
   title: string;
   subject: string;
   description?: string | null;
+  practical_task?: string | null;
+  expected_output?: string | null;
+  planned_hours?: number | null;
   priority: "low" | "medium" | "high";
   status: StatusType;
   notes?: string | null;

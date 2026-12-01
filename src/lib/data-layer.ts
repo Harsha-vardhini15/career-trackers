@@ -18,6 +18,7 @@ import {
   AppNotification,
   LearningResource,
 } from "@/types/database";
+import { buildTesting182Roadmap } from "@/lib/testing-roadmap-182-seed";
 
 // Seed generator for a specific user ID and user email
 export function createInitialUserData(userId: string, email: string, name: string): {
@@ -69,10 +70,9 @@ export function createInitialUserData(userId: string, email: string, name: strin
   const roadmap: Roadmap = {
     id: `rm-${userId}`,
     user_id: userId,
-    title: isUserTwo
-      ? "90-Day Cloud & Distributed Backend Mastery"
-      : "90-Day Modern Full-Stack & Engineering Career Roadmap",
-    description: "Personal learning roadmap. Add your own targets and milestones without pre-filled sample entries.",
+    title: "Software Testing – 182-Day Growth Tracker",
+    description:
+      "Beginner to Advanced • 26 Weeks • 182 Days (Manual Testing, API & SQL, Java, Selenium, TestNG/POM, Playwright, Jenkins CI/CD & Projects).",
     start_date: today,
     current_day: 1,
     is_active: true,
@@ -84,9 +84,12 @@ export function createInitialUserData(userId: string, email: string, name: strin
   const subjects: Subject[] = [];
   const topics: Topic[] = [];
 
-  // Roadmap starts empty — no pre-seeded sample weekly milestones or sample roadmap days
-  const weeklyMilestones: WeeklyMilestone[] = [];
-  const roadmapDays: RoadmapDay[] = [];
+  // Software Testing 182-Day Roadmap & 26 Weekly Milestones (all starting cleanly at not_started / pending)
+  const { roadmapDays, weeklyMilestones } = buildTesting182Roadmap(
+    userId,
+    roadmap.id,
+    today
+  );
 
   // Tasks
   const tasks: Task[] = [
