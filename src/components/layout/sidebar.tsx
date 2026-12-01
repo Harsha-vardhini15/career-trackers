@@ -20,6 +20,7 @@ import {
   UserCheck,
   LogOut,
   Sparkles,
+  Trophy,
 } from "lucide-react";
 import { useStore } from "@/lib/store-context";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ const branchedNavItems: BranchedSectionItem[] = [
     children: [
       { value: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { value: "/roadmap", label: "My Roadmap", icon: Compass },
+      { value: "/dsa-quest", label: "DSA Quest", icon: Trophy },
       { value: "/hub", label: "Learning Hub", icon: GraduationCap },
       { value: "/planner", label: "Daily Planner", icon: CheckSquare },
       { value: "/timetable", label: "Timetable", icon: CalendarDays },
@@ -56,6 +58,7 @@ const branchedNavItems: BranchedSectionItem[] = [
 const collapsedNavIcons = [
   { href: "/dashboard", name: "Overview", icon: LayoutDashboard },
   { href: "/roadmap", name: "Roadmap", icon: Compass },
+  { href: "/dsa-quest", name: "DSA Quest", icon: Trophy },
   { href: "/hub", name: "Learning Hub", icon: GraduationCap },
   { href: "/planner", name: "Planner", icon: CheckSquare },
   { href: "/timetable", name: "Timetable", icon: CalendarDays },
@@ -158,7 +161,7 @@ export function Sidebar({ mobileOpen, setMobileOpen }: SidebarProps) {
             <BranchedMenu
               items={branchedNavItems}
               defaultOpen={[0, 1]}
-              active={pathname}
+              active={pathname.startsWith("/dsa-quest") ? "/dsa-quest" : pathname}
               onSelect={(val) => {
                 router.push(val);
                 setMobileOpen(false);

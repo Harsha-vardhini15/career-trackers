@@ -25,6 +25,7 @@ interface TopbarProps {
 const routeTitles: Record<string, { title: string; subtitle: string }> = {
   "/dashboard": { title: "Overview", subtitle: "Real-time personal performance & learning metrics" },
   "/roadmap": { title: "90-Day Roadmap", subtitle: "Mastery curriculum, daily milestones & execution progress" },
+  "/dsa-quest": { title: "DSA Quest", subtitle: "7 Weeks, 7 Stations — Gamified algorithmic mastery roadmap" },
   "/hub": { title: "Learning Hub", subtitle: "Subjects, curated topics, notes and reference documentation" },
   "/planner": { title: "Daily Planner", subtitle: "Actionable tasks, priority queuing and completion tracking" },
   "/timetable": { title: "Timetable & Schedule", subtitle: "Weekly time-blocking, study sessions and recovery slots" },
@@ -42,7 +43,11 @@ export function Topbar({ setMobileOpen, onOpenQuickAdd }: TopbarProps) {
   const [searchQuery, setSearchQuery] = useState("");
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
-  const pageMeta = routeTitles[pathname] || { title: "Career Trackers", subtitle: "Personal Development Platform" };
+  const pageMeta =
+    routeTitles[pathname] ||
+    (pathname.startsWith("/dsa-quest/")
+      ? { title: "DSA Quest — Station", subtitle: "Complete mandatory concepts & problems to unlock the next stage" }
+      : { title: "Career Trackers", subtitle: "Personal Development Platform" });
 
   const [todayFormatted, setTodayFormatted] = useState("Sat, Nov 28, 2026");
 

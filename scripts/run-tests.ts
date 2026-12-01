@@ -10,6 +10,15 @@
  */
 
 import { createInitialUserData } from "../src/lib/data-layer";
+import { DSA_STATIONS } from "../src/lib/dsa-quest-curriculum";
+import {
+  applyItemToggleToRecord,
+  computeDsaQuestState,
+  createEmptyUserDsaRecord,
+  detectTransitionDiff,
+  validateCompleteStationMutation,
+  validateToggleMutation,
+} from "../src/lib/dsa-quest-engine";
 
 let passed = 0;
 let failed = 0;
@@ -121,6 +130,87 @@ async function runTestSuite() {
   const linearJob = user1Data.jobApplications.find((j) => j.company === "Linear");
   assert(linearJob !== undefined, "Sample seeded application for Linear found");
   assert(linearJob?.status === "Interview", "Linear application is currently in Interview stage");
+
+  // TEST SUITE 6: DSA QUEST – 7 WEEKS, 7 STATIONS + FINAL DP
+  console.log("\n[TEST GROUP 6] DSA Quest Progression, Locking & Bypass Prevention");
+  assert(DSA_STATIONS.length === 8, "DSA Quest defines 7 weekly stations + 1 Final DP destination");
+
+  let recU1 = createEmptyUserDsaRecord();
+  const initialU1State = computeDsaQuestState("usr-alex-mercer-001", "user1@careertrackers.local", recU1);
+
+  assert(initialU1State.metrics.overallProgressPercentage === 0, "Initial DSA progress starts dynamically at 0%");
+  assert(initialU1State.metrics.completedStationsCount === 0, "Initial completed stations count is 0/7");
+  assert(initialU1State.stations[0].status === "active" && initialU1State.stations[0].isUnlocked, "Week 1 is unlocked and active by default");
+  assert(
+    initialU1State.stations.slice(1).every((s) => s.status === "locked" && !s.isUnlocked),
+    "Weeks 2-7 and Final Destination (DP) all start locked"
+  );
+
+  // Attempt bypass: toggle Week 2 or Final DP while locked
+  const bypassWeek2 = validateToggleMutation(initialU1State, "week-2", "w2-c1", "concept");
+  const bypassFinalDp = validateToggleMutation(initialU1State, "final-dp", "dp-q1", "problem");
+  assert(!bypassWeek2.ok && bypassWeek2.status === 403, "Backend rejects toggling locked Week 2 (403)");
+  assert(!bypassFinalDp.ok && bypassFinalDp.status === 403, "Backend rejects toggling locked Final DP (403)");
+
+  // Attempt premature station completion
+  const prematureComplete = validateCompleteStationMutation(initialU1State, "week-1");
+  assert(!prematureComplete.ok && prematureComplete.status === 400, "Cannot mark Week 1 completed before 100% tasks done");
+
+  // Complete Week 1 items + test duplicate prevention
+  const week1 = DSA_STATIONS[0];
+  for (const c of week1.concepts) {
+    recU1 = applyItemToggleToRecord(recU1, "week-1", c.id, true, "2026-12-01T10:00:00Z");
+  }
+  // Duplicate completion insert test
+  const beforeDupCount = recU1.completedItemKeys.length;
+  recU1 = applyItemToggleToRecord(recU1, "week-1", week1.concepts[0].id, true, "2026-12-01T10:05:00Z");
+  assert(recU1.completedItemKeys.length === beforeDupCount, "Duplicate completion record is prevented");
+
+  // Complete all Week 1 problems except last, check Week 2 stays locked
+  for (let i = 0; i < week1.problems.length - 1; i++) {
+    recU1 = applyItemToggleToRecord(recU1, "week-1", week1.problems[i].id, true, "2026-12-01T10:10:00Z");
+  }
+  const midU1State = computeDsaQuestState("usr-alex-mercer-001", "user1@careertrackers.local", recU1);
+  assert(!midU1State.stations[1].isUnlocked, "Week 2 stays locked while Week 1 is below 100%");
+
+  // Complete final problem of Week 1 -> auto-unlocks Week 2 only
+  recU1 = applyItemToggleToRecord(
+    recU1,
+    "week-1",
+    week1.problems[week1.problems.length - 1].id,
+    true,
+    "2026-12-01T10:15:00Z"
+  );
+  const afterW1State = computeDsaQuestState("usr-alex-mercer-001", "user1@careertrackers.local", recU1);
+  const w1Diff = detectTransitionDiff(midU1State, afterW1State, "week-1");
+  assert(afterW1State.stations[0].status === "completed", "Week 1 transitions to Completed at 100%");
+  assert(afterW1State.stations[1].status === "active" && afterW1State.stations[1].isUnlocked, "Week 2 unlocks automatically after Week 1 completes");
+  assert(afterW1State.stations[2].status === "locked", "Week 3 remains locked after Week 1 completes");
+  assert(w1Diff.stationJustCompleted && w1Diff.newlyUnlockedStationId === "week-2", "Transition diff detects Week 2 unlock");
+
+  // Verify User 2 isolation
+  const u2State = computeDsaQuestState("usr-jordan-hayes-002", "user2@careertrackers.local", createEmptyUserDsaRecord());
+  assert(u2State.stations[0].completionPercentage === 0 && !u2State.stations[1].isUnlocked, "User 2 progress remains strictly isolated from User 1");
+
+  // Complete Weeks 2 through 7 -> Final DP unlocks!
+  let prevBeforeW7 = afterW1State;
+  for (let sIdx = 1; sIdx < 7; sIdx++) {
+    const st = DSA_STATIONS[sIdx];
+    if (sIdx === 6) {
+      prevBeforeW7 = computeDsaQuestState("usr-alex-mercer-001", "user1@careertrackers.local", recU1);
+    }
+    for (const c of st.concepts) {
+      recU1 = applyItemToggleToRecord(recU1, st.id, c.id, true, "2026-12-01T11:00:00Z");
+    }
+    for (const p of st.problems) {
+      recU1 = applyItemToggleToRecord(recU1, st.id, p.id, true, "2026-12-01T11:05:00Z");
+    }
+  }
+  const all7DoneState = computeDsaQuestState("usr-alex-mercer-001", "user1@careertrackers.local", recU1);
+  const dpDiff = detectTransitionDiff(prevBeforeW7, all7DoneState, "week-7");
+  assert(all7DoneState.metrics.completedStationsCount === 7, "All 7 main stations marked completed");
+  assert(all7DoneState.metrics.finalDpUnlocked && all7DoneState.stations[7].status === "active", "FINAL DESTINATION (DP) unlocks only after Week 7 reaches 100%");
+  assert(dpDiff.finalDpJustUnlocked, "Transition diff flags finalDpJustUnlocked celebration after Week 7");
 
   // SUMMARY
   console.log("\n==========================================================");
