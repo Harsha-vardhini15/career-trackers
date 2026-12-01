@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
 import {
@@ -11,6 +12,8 @@ import {
   Sparkles,
   CheckCircle2,
   Lock,
+  Lightbulb,
+  ArrowRight,
 } from "lucide-react";
 import { DsaQuestDashboardMetrics, DsaStationProgress } from "@/types/dsa-quest";
 import { cn } from "@/lib/utils";
@@ -54,6 +57,16 @@ export function QuestDashboardHeader({
               Conquer each algorithm checkpoint in strict sequence. Achieve 100% mastery in your active station to unlock the next destination—culminating in{" "}
               <span className="text-amber-400 font-semibold">Dynamic Programming (DP)</span>.
             </p>
+            <div className="pt-1">
+              <Link
+                href="/pattern-clues"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-400/35 bg-indigo-500/15 hover:bg-indigo-500/25 px-3 py-1.5 text-xs font-semibold text-indigo-200 transition-colors"
+              >
+                <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
+                <span>Open Pattern Clues Database (20 Clues)</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
           </div>
 
           {/* Current Stage Callout Card */}

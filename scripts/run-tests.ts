@@ -11,6 +11,7 @@
 
 import { createInitialUserData } from "../src/lib/data-layer";
 import { DSA_STATIONS } from "../src/lib/dsa-quest-curriculum";
+import { PATTERN_CLUES } from "../src/lib/pattern-clues-data";
 import {
   applyItemToggleToRecord,
   computeDsaQuestState,
@@ -211,6 +212,41 @@ async function runTestSuite() {
   assert(all7DoneState.metrics.completedStationsCount === 7, "All 7 main stations marked completed");
   assert(all7DoneState.metrics.finalDpUnlocked && all7DoneState.stations[7].status === "active", "FINAL DESTINATION (DP) unlocks only after Week 7 reaches 100%");
   assert(dpDiff.finalDpJustUnlocked, "Transition diff flags finalDpJustUnlocked celebration after Week 7");
+
+  // TEST SUITE 7: PATTERN CLUES – ALL 20 CLUES DATABASE
+  console.log("\n[TEST GROUP 7] Pattern Clues Database – All 20 Clues");
+  assert(PATTERN_CLUES.length === 20, "Pattern Clues database contains exactly 20 clues");
+  const expectedMappings: Array<[string, string]> = [
+    ["Sorted array", "Binary Search / Two Pointers"],
+    ["Subarray / Substring", "Sliding Window"],
+    ["Count / Duplicates", "Hash Map"],
+    ["Top K / Kth Largest", "Heap"],
+    ["All Combinations", "Backtracking"],
+    ["Shortest Path / Levels", "BFS"],
+    ["Brackets / Next Greater Element", "Stack"],
+    ["Subarray Sum = K / Range Sum", "Prefix Sum"],
+    ["Linked List Cycle / Middle", "Fast & Slow Pointers"],
+    ["Islands / Connected Regions", "DFS / Flood Fill"],
+    ["Prerequisites / Task Order", "Topological Sort"],
+    ["Number of Ways / Minimum Cost", "Dynamic Programming"],
+    ["Starts With / Autocomplete", "Trie"],
+    ["Undo / Redo", "Two Stacks"],
+    ["First Come, First Served", "Queue"],
+    ["Unique Values / Duplicates", "Hash Set"],
+    ["Repeated Min / Max Extraction", "Heap"],
+    ["Prefix Search", "Trie"],
+    ["Relationships / Networks", "Graphs"],
+    ["Sorted Data / Range Search", "Balanced BST"],
+  ];
+  const all20CluesMatch = expectedMappings.every(([clue, pattern], idx) => {
+    const entry = PATTERN_CLUES[idx];
+    return entry && entry.clue === clue && entry.primaryPattern === pattern;
+  });
+  assert(all20CluesMatch, "All 20 clue-to-pattern mappings match exact required strings");
+  assert(
+    PATTERN_CLUES.every((c) => c.constraintBranches.length >= 2),
+    "All clues document multi-pattern constraint disambiguation branches"
+  );
 
   // SUMMARY
   console.log("\n==========================================================");

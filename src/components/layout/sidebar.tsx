@@ -21,6 +21,7 @@ import {
   LogOut,
   Sparkles,
   Trophy,
+  Lightbulb,
 } from "lucide-react";
 import { useStore } from "@/lib/store-context";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ const branchedNavItems: BranchedSectionItem[] = [
       { value: "/dashboard", label: "Overview", icon: LayoutDashboard },
       { value: "/roadmap", label: "My Roadmap", icon: Compass },
       { value: "/dsa-quest", label: "DSA Quest", icon: Trophy },
+      { value: "/pattern-clues", label: "Pattern Clues", icon: Lightbulb },
       { value: "/hub", label: "Learning Hub", icon: GraduationCap },
       { value: "/planner", label: "Daily Planner", icon: CheckSquare },
       { value: "/timetable", label: "Timetable", icon: CalendarDays },
@@ -59,6 +61,7 @@ const collapsedNavIcons = [
   { href: "/dashboard", name: "Overview", icon: LayoutDashboard },
   { href: "/roadmap", name: "Roadmap", icon: Compass },
   { href: "/dsa-quest", name: "DSA Quest", icon: Trophy },
+  { href: "/pattern-clues", name: "Pattern Clues", icon: Lightbulb },
   { href: "/hub", name: "Learning Hub", icon: GraduationCap },
   { href: "/planner", name: "Planner", icon: CheckSquare },
   { href: "/timetable", name: "Timetable", icon: CalendarDays },
