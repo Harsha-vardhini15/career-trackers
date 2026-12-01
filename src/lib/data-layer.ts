@@ -407,6 +407,18 @@ export function createInitialUserData(userId: string, email: string, name: strin
   // Learning Resources
   const resources: LearningResource[] = [
     {
+      id: `res-testing-roadmap-182-${userId}`,
+      user_id: userId,
+      title: "Complete Software Testing Roadmap – Day 1 to Day 182",
+      type: "pdf",
+      url: "#testing-roadmap-182",
+      tags: ["Software Testing", "Manual Testing", "Java", "Selenium", "Playwright", "Jenkins", "182 Days"],
+      notes:
+        "26-week beginner-to-advanced QA & Automation timetable covering Manual Testing, API & SQL, Java, Selenium, TestNG/Maven/POM, Playwright, Jenkins CI/CD, and 5 portfolio projects.",
+      created_at: STATIC_ISO,
+      updated_at: STATIC_ISO,
+    },
+    {
       id: `res-item-1-${userId}`,
       user_id: userId,
       subject_id: `subj-fe-${userId}`,

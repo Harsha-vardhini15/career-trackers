@@ -12,6 +12,7 @@
 import { createInitialUserData } from "../src/lib/data-layer";
 import { DSA_STATIONS } from "../src/lib/dsa-quest-curriculum";
 import { PATTERN_CLUES } from "../src/lib/pattern-clues-data";
+import { TESTING_ROADMAP_182_GUIDE } from "../src/lib/testing-roadmap-resource";
 import {
   applyItemToggleToRecord,
   computeDsaQuestState,
@@ -241,6 +242,20 @@ async function runTestSuite() {
   assert(
     PATTERN_CLUES.every((c) => c.constraintBranches.length >= 2),
     "All clues document multi-pattern constraint disambiguation branches"
+  );
+
+  // TEST SUITE 8: SOFTWARE TESTING 182-DAY ROADMAP RESOURCE
+  console.log("\n[TEST GROUP 8] 182-Day Software Testing Roadmap Resource");
+  const allTestingDays = TESTING_ROADMAP_182_GUIDE.phases.flatMap((p) =>
+    p.weeks.flatMap((w) => w.days)
+  );
+  const allTestingWeeks = TESTING_ROADMAP_182_GUIDE.phases.flatMap((p) => p.weeks);
+  assert(TESTING_ROADMAP_182_GUIDE.phases.length === 8, "Software Testing resource contains all 8 phases");
+  assert(allTestingWeeks.length === 26, "Software Testing resource contains all 26 weeks");
+  assert(allTestingDays.length === 182, "Software Testing resource contains all 182 consecutive days");
+  assert(
+    user1Data.resources.some((r) => r.title.includes("Day 1 to Day 182")),
+    "Complete Software Testing Roadmap resource is seeded in Resource Bank"
   );
 
   // SUMMARY

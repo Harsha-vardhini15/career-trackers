@@ -63,6 +63,10 @@ interface StoreContextType {
   updateTopic: (topicId: string, updates: Partial<Topic>) => void;
   deleteTopic: (topicId: string) => void;
   clearLearningHub: () => void;
+  addResource: (
+    resource: Omit<LearningResource, "id" | "user_id" | "created_at" | "updated_at">
+  ) => void;
+  deleteResource: (resourceId: string) => void;
   addTimetableEntry: (entry: Omit<TimetableEntry, "id" | "user_id" | "created_at" | "updated_at">) => void;
   deleteTimetableEntry: (entryId: string) => void;
   addJobApplication: (job: Omit<JobApplication, "id" | "user_id" | "created_at" | "updated_at">) => void;
@@ -124,8 +128,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const roadmapMigrationKey = `ct_roadmap_cleared_v1_${userId}`;
     const hubMigrationKey = `ct_hub_cleared_v1_${userId}`;
+    const testingResMigrationKey = `ct_testing_roadmap_res_v1_${userId}`;
     const roadmapCleared = localStorage.getItem(roadmapMigrationKey) === "1";
     const hubCleared = localStorage.getItem(hubMigrationKey) === "1";
+    const testingResAdded = localStorage.getItem(testingResMigrationKey) === "1";
     const raw = localStorage.getItem(storageKey);
     if (raw) {
       try {
@@ -157,6 +163,44 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           mutated = true;
         }
 
+        if (!testingResAdded) {
+          const testingResId = `res-testing-roadmap-182-${userId}`;
+          const existingRes: LearningResource[] = Array.isArray(nextData.resources)
+            ? nextData.resources
+            : [];
+          if (!existingRes.some((r) => r.id === testingResId)) {
+            const nowIso = "2026-12-01T00:00:00.000Z";
+            nextData = {
+              ...nextData,
+              resources: [
+                {
+                  id: testingResId,
+                  user_id: userId,
+                  title: "Complete Software Testing Roadmap – Day 1 to Day 182",
+                  type: "pdf",
+                  url: "#testing-roadmap-182",
+                  tags: [
+                    "Software Testing",
+                    "Manual Testing",
+                    "Java",
+                    "Selenium",
+                    "Playwright",
+                    "Jenkins",
+                    "182 Days",
+                  ],
+                  notes:
+                    "26-week beginner-to-advanced QA & Automation timetable covering Manual Testing, API & SQL, Java, Selenium, TestNG/Maven/POM, Playwright, Jenkins CI/CD, and 5 portfolio projects.",
+                  created_at: nowIso,
+                  updated_at: nowIso,
+                },
+                ...existingRes,
+              ],
+            };
+          }
+          localStorage.setItem(testingResMigrationKey, "1");
+          mutated = true;
+        }
+
         if (mutated) {
           localStorage.setItem(storageKey, JSON.stringify(nextData));
         }
@@ -167,6 +211,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem(storageKey, JSON.stringify(fresh));
         localStorage.setItem(roadmapMigrationKey, "1");
         localStorage.setItem(hubMigrationKey, "1");
+        localStorage.setItem(testingResMigrationKey, "1");
       }
     } else {
       const fresh = createInitialUserData(userId, currentUserEmail, userName);
@@ -174,6 +219,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem(storageKey, JSON.stringify(fresh));
       localStorage.setItem(roadmapMigrationKey, "1");
       localStorage.setItem(hubMigrationKey, "1");
+      localStorage.setItem(testingResMigrationKey, "1");
     }
     setIsLoaded(true);
   }, [userId, currentUserEmail, userName, storageKey]);
@@ -386,6 +432,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       ...userData,
       subjects: [],
       topics: [],
+    });
+  };
+
+  const addResource = (
+    resInput: Omit<LearningResource, "id" | "user_id" | "created_at" | "updated_at">
+  ) => {
+    const nowIso = new Date().toISOString();
+    const newResource: LearningResource = {
+      ...resInput,
+      id: `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      user_id: userId,
+      created_at: nowIso,
+      updated_at: nowIso,
+    };
+    saveState({
+      ...userData,
+      resources: [newResource, ...userData.resources],
+    });
+  };
+
+  const deleteResource = (resourceId: string) => {
+    saveState({
+      ...userData,
+      resources: userData.resources.filter((r) => r.id !== resourceId),
     });
   };
 
@@ -633,6 +703,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateTopic,
         deleteTopic,
         clearLearningHub,
+        addResource,
+        deleteResource,
         addTimetableEntry,
         deleteTimetableEntry,
         addJobApplication,
@@ -697,6 +769,8 @@ const defaultFallbackContext: StoreContextType = {
   updateTopic: () => {},
   deleteTopic: () => {},
   clearLearningHub: () => {},
+  addResource: () => {},
+  deleteResource: () => {},
   addTimetableEntry: () => {},
   deleteTimetableEntry: () => {},
   addJobApplication: () => {},
