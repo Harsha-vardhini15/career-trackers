@@ -827,15 +827,26 @@ export default function RoadmapPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-slate-400 font-medium mb-1">Subject</label>
-                    <select
-                      value={newDaySubject}
-                      onChange={(e) => setNewDaySubject(e.target.value)}
-                      className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
-                    >
-                      {subjects.map((s) => (
-                        <option key={s.id} value={s.name}>{s.name}</option>
-                      ))}
-                    </select>
+                    {subjects.length > 0 ? (
+                      <select
+                        value={newDaySubject}
+                        onChange={(e) => setNewDaySubject(e.target.value)}
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                      >
+                        {subjects.map((s) => (
+                          <option key={s.id} value={s.name}>{s.name}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        value={newDaySubject}
+                        onChange={(e) => setNewDaySubject(e.target.value)}
+                        placeholder="e.g. DSA / Frontend / Backend"
+                        required
+                        className="w-full rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 px-3 py-2 text-slate-900 dark:text-white"
+                      />
+                    )}
                   </div>
                   <div>
                     <label className="block text-slate-400 font-medium mb-1">Priority</label>

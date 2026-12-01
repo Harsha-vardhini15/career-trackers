@@ -58,8 +58,11 @@ interface StoreContextType {
   deleteWeeklyMilestone: (milestoneId: string) => void;
   clearRoadmap: () => void;
   addSubject: (subject: Omit<Subject, "id" | "user_id" | "created_at" | "updated_at">) => void;
+  deleteSubject: (subjectId: string) => void;
   addTopic: (topic: Omit<Topic, "id" | "user_id" | "created_at" | "updated_at">) => void;
   updateTopic: (topicId: string, updates: Partial<Topic>) => void;
+  deleteTopic: (topicId: string) => void;
+  clearLearningHub: () => void;
   addTimetableEntry: (entry: Omit<TimetableEntry, "id" | "user_id" | "created_at" | "updated_at">) => void;
   deleteTimetableEntry: (entryId: string) => void;
   addJobApplication: (job: Omit<JobApplication, "id" | "user_id" | "created_at" | "updated_at">) => void;
@@ -119,39 +122,58 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   // Load from localStorage whenever user changes
   useEffect(() => {
-    const migrationKey = `ct_roadmap_cleared_v1_${userId}`;
-    const alreadyCleared = localStorage.getItem(migrationKey) === "1";
+    const roadmapMigrationKey = `ct_roadmap_cleared_v1_${userId}`;
+    const hubMigrationKey = `ct_hub_cleared_v1_${userId}`;
+    const roadmapCleared = localStorage.getItem(roadmapMigrationKey) === "1";
+    const hubCleared = localStorage.getItem(hubMigrationKey) === "1";
     const raw = localStorage.getItem(storageKey);
     if (raw) {
       try {
         const parsed = JSON.parse(raw);
-        if (!alreadyCleared) {
-          const cleaned = {
-            ...parsed,
+        let nextData = parsed;
+        let mutated = false;
+
+        if (!roadmapCleared) {
+          nextData = {
+            ...nextData,
             roadmap: {
-              ...parsed.roadmap,
+              ...nextData.roadmap,
               current_day: 1,
             },
             roadmapDays: [],
             weeklyMilestones: [],
           };
-          localStorage.setItem(storageKey, JSON.stringify(cleaned));
-          localStorage.setItem(migrationKey, "1");
-          setUserData(cleaned);
-        } else {
-          setUserData(parsed);
+          localStorage.setItem(roadmapMigrationKey, "1");
+          mutated = true;
         }
+
+        if (!hubCleared) {
+          nextData = {
+            ...nextData,
+            subjects: [],
+            topics: [],
+          };
+          localStorage.setItem(hubMigrationKey, "1");
+          mutated = true;
+        }
+
+        if (mutated) {
+          localStorage.setItem(storageKey, JSON.stringify(nextData));
+        }
+        setUserData(nextData);
       } catch {
         const fresh = createInitialUserData(userId, currentUserEmail, userName);
         setUserData(fresh);
         localStorage.setItem(storageKey, JSON.stringify(fresh));
-        localStorage.setItem(migrationKey, "1");
+        localStorage.setItem(roadmapMigrationKey, "1");
+        localStorage.setItem(hubMigrationKey, "1");
       }
     } else {
       const fresh = createInitialUserData(userId, currentUserEmail, userName);
       setUserData(fresh);
       localStorage.setItem(storageKey, JSON.stringify(fresh));
-      localStorage.setItem(migrationKey, "1");
+      localStorage.setItem(roadmapMigrationKey, "1");
+      localStorage.setItem(hubMigrationKey, "1");
     }
     setIsLoaded(true);
   }, [userId, currentUserEmail, userName, storageKey]);
@@ -342,6 +364,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       tp.id === topicId ? { ...tp, ...updates, updated_at: new Date().toISOString() } : tp
     );
     saveState({ ...userData, topics: updated });
+  };
+
+  const deleteSubject = (subjectId: string) => {
+    saveState({
+      ...userData,
+      subjects: userData.subjects.filter((s) => s.id !== subjectId),
+      topics: userData.topics.filter((t) => t.subject_id !== subjectId),
+    });
+  };
+
+  const deleteTopic = (topicId: string) => {
+    saveState({
+      ...userData,
+      topics: userData.topics.filter((t) => t.id !== topicId),
+    });
+  };
+
+  const clearLearningHub = () => {
+    saveState({
+      ...userData,
+      subjects: [],
+      topics: [],
+    });
   };
 
   const addTimetableEntry = (
@@ -583,8 +628,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         deleteWeeklyMilestone,
         clearRoadmap,
         addSubject,
+        deleteSubject,
         addTopic,
         updateTopic,
+        deleteTopic,
+        clearLearningHub,
         addTimetableEntry,
         deleteTimetableEntry,
         addJobApplication,
@@ -644,8 +692,11 @@ const defaultFallbackContext: StoreContextType = {
   deleteWeeklyMilestone: () => {},
   clearRoadmap: () => {},
   addSubject: () => {},
+  deleteSubject: () => {},
   addTopic: () => {},
   updateTopic: () => {},
+  deleteTopic: () => {},
+  clearLearningHub: () => {},
   addTimetableEntry: () => {},
   deleteTimetableEntry: () => {},
   addJobApplication: () => {},

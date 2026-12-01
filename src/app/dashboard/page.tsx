@@ -483,24 +483,30 @@ export default function DashboardPage() {
               </div>
 
               <div className="space-y-3">
-                {subjectProgress.map((sp) => (
-                  <div key={sp.name} className="space-y-1">
-                    <div className="flex justify-between text-xs font-medium">
-                      <span className="text-slate-800 dark:text-slate-200 truncate pr-2">
-                        {sp.name}
-                      </span>
-                      <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                        {sp.completed}/{sp.total} ({sp.percentage}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{ width: `${sp.percentage}%`, backgroundColor: sp.color }}
-                      />
-                    </div>
+                {subjectProgress.length === 0 ? (
+                  <div className="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+                    No subjects created in Learning Hub yet.
                   </div>
-                ))}
+                ) : (
+                  subjectProgress.map((sp) => (
+                    <div key={sp.name} className="space-y-1">
+                      <div className="flex justify-between text-xs font-medium">
+                        <span className="text-slate-800 dark:text-slate-200 truncate pr-2">
+                          {sp.name}
+                        </span>
+                        <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                          {sp.completed}/{sp.total} ({sp.percentage}%)
+                        </span>
+                      </div>
+                      <div className="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-300"
+                          style={{ width: `${sp.percentage}%`, backgroundColor: sp.color }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
 

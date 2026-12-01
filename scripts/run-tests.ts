@@ -90,11 +90,13 @@ async function runTestSuite() {
   assert(isUser1Allowed, "Authorized User 1 is permitted");
   assert(isUser2Allowed, "Authorized User 2 is permitted");
 
-  // TEST SUITE 3: CLEAN ROADMAP ENGINE (ZERO SAMPLE DATA)
-  console.log("\n[TEST GROUP 3] Clean Roadmap Architecture & Zero Sample Seed");
+  // TEST SUITE 3: CLEAN ROADMAP & LEARNING HUB ENGINE (ZERO SAMPLE DATA)
+  console.log("\n[TEST GROUP 3] Clean Roadmap & Learning Hub Architecture (Zero Sample Seed)");
   assert(user1Data.roadmapDays.length === 0, "User 1 roadmap days start empty with zero sample data");
   assert(user2Data.roadmapDays.length === 0, "User 2 roadmap days start empty with zero sample data");
   assert(user1Data.weeklyMilestones.length === 0, "Weekly milestones start empty with zero sample data");
+  assert(user1Data.subjects.length === 0 && user2Data.subjects.length === 0, "Learning Hub subjects start empty with zero sample data");
+  assert(user1Data.topics.length === 0 && user2Data.topics.length === 0, "Learning Hub topics start empty with zero sample data");
   assert(user1Data.roadmap.current_day === 1, "Initial roadmap starts cleanly at Day 1");
 
   // TEST SUITE 4: DAILY PLANNER & STREAK ACCRUAL
